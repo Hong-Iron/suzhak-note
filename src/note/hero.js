@@ -1,10 +1,10 @@
 /** 첫 장. 캐릭터와 글자, 낙서를 마우스로 밀면 밀렸다가 천천히 돌아옵니다. */
 import { buddy, draw, fit, line, bend, blob, oval, noise, LETTERS, INK } from './ink.js';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const RED = '#d8331f', BLUE = '#2447d8', GREEN = '#1f7a4d', WHITE = '#fffdf8';
+const DARK = '#141414', WHITE = '#ffffff', GRAY = '#c4c4c4';
 /** 넓은 화면과 휴대폰에서 놓이는 자리. x, y는 가운데에서 잰 거리 */
-const WIDE = [['cloud', -39, -13, 5.6, WHITE], ['sun', 36, -17, 5, RED], ['star', -30, -22, 2.8, WHITE], ['heart', 25, -5, 3.1, RED], ['flower', -36, 9, 4, RED], ['note', 38.5, 3, 3.4, ''], ['fish', -25, 1, 3.6, BLUE], ['moon', 26, 13.5, 3.2, WHITE], ['bolt', -42, 24, 3.3, WHITE], ['smile', 37, 20.5, 3.6, ''], ['spiral', -21.5, 19, 2.5, ''], ['drop', 21, 24, 2.2, BLUE]];
-const TALL = [['cloud', -30, -64, 9, WHITE], ['sun', 31, -66, 9, RED], ['star', -36, -22, 5.6, WHITE], ['heart', 37, -21, 6, RED], ['flower', -36, 24, 7, RED], ['fish', 35, 27, 6.6, BLUE], ['moon', 38, 3, 5, WHITE], ['note', -39, 2, 5.6, '']];
+const WIDE = [['cloud', -39, -13, 5.6, WHITE], ['sun', 36, -17, 5, DARK], ['star', -30, -22, 2.8, DARK], ['heart', 25, -5, 3.1, DARK], ['flower', -36, 9, 4, GRAY], ['note', 38.5, 3, 3.4, ''], ['fish', -25, 1, 3.6, GRAY], ['moon', 26, 13.5, 3.2, DARK], ['bolt', -42, 24, 3.3, WHITE], ['smile', 37, 20.5, 3.6, ''], ['spiral', -21.5, 19, 2.5, ''], ['drop', 21, 24, 2.2, DARK]];
+const TALL = [['cloud', -30, -64, 9, WHITE], ['sun', 31, -66, 9, DARK], ['star', -36, -22, 5.6, DARK], ['heart', 37, -21, 6, DARK], ['flower', -36, 24, 7, GRAY], ['fish', 35, 27, 6.6, GRAY], ['moon', 38, 3, 5, WHITE], ['note', -39, 2, 5.6, '']];
 
 export function hero(stage, me) {
   const c = stage.querySelector('canvas');
@@ -99,4 +99,3 @@ export function mini(c, kind, t, s) {
     else { const a = 88 - q * 34; blob(x, [[a, 13], [a - 18 - q * 14, 17], [a - 16 - q * 16, 92], [a, 89]].map(([p, b]) => [p * k, b * k]), WHITE, s, 0.5); line(x, [[a, 13], [a - 18 - q * 14, 17], [a - 16 - q * 16, 92], [a, 89]].map(([p, b]) => [p * k, b * k]), 3.6 * k, s + 1, { close: true }); line(x, bend([110, 60], [116, 50], [110, 40]).map(([p, b]) => [p * k, b * k]), 0.1 * k, s); for (let i = 0; i < 4; i++) line(x, [[22 * k, (26 + i * 17) * k], [35 * k, (26 + i * 17) * k]], 3 * k, s + i); } }
 }
 function arrow(x, a, b, z, s) { const p = [[0, 0], [0.05, 0.98], [0.28, 0.74], [0.46, 1.14], [0.64, 1.05], [0.46, 0.67], [0.76, 0.62]].map(([m, n]) => [a + m * z, b + n * z]); blob(x, p, WHITE, s, 0.4); line(x, p, z * 0.13, s, { close: true }); }
-export { RED, BLUE, GREEN, WHITE, INK, oval };

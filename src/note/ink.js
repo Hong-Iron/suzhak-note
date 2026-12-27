@@ -1,7 +1,7 @@
 /** 먹으로 그은 선. 조금씩 다른 그림 몇 장을 번갈아 보여 줘서 선이 살아 있는 것처럼 떨립니다. */
 import { rand } from '../lib/shape.js';
 import { doodle } from '../lib/doodles.js';
-export const INK = '#17140f';
+export const INK = '#141414';
 const table = new Map();
 function grain(seed) { if (!table.has(seed)) { const r = rand(seed + 77); table.set(seed, Float32Array.from({ length: 256 }, () => r() * 2 - 1)); } return table.get(seed); }
 /** -1과 1 사이를 부드럽게 오가는 값 */
@@ -75,7 +75,7 @@ export function buddy(ctx, x, y, R, seed, o = {}) {
   const arm = (s, h, k) => { const mx = (s[0] + h[0]) / 2, my = (s[1] + h[1]) / 2, d = Math.hypot(h[0] - s[0], h[1] - s[1]) || 1; return bend(s, [mx + ((h[1] - s[1]) / d) * 0.13 * k, my - (Math.abs(h[0] - s[0]) / d) * 0.13], h); };
   line(ctx, arm([-0.94, 0.06], H[0], -1).map(at), w, seed + 3); line(ctx, arm([0.93, -0.06], H[1], 1).map(at), w, seed + 4);
   const skin = Array.from({ length: 52 }, (_, i) => { const t = (i / 52) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); return at([Math.sign(c) * Math.abs(c) ** 0.94, Math.sign(s) * Math.abs(s) ** 0.94 * 0.93 + 0.02 * c]); });
-  blob(ctx, skin, '#fffdf8', seed, 0.8); line(ctx, skin, w, seed, { close: true });
+  blob(ctx, skin, '#ffffff', seed, 0.8); line(ctx, skin, w, seed, { close: true });
   const g = ([a, b]) => at([a + face[0], b + face[1]]), eye = R * 0.092;
   for (const [ex, ey, dir] of [[-0.42, -0.13, 1], [0.34, -0.18, -1]]) {
     if (mood === 'ouch') { line(ctx, [[ex - 0.1 * dir, ey - 0.1], [ex + 0.09 * dir, ey], [ex - 0.1 * dir, ey + 0.1]].map(g), w * 0.72, seed + 6); continue; }
@@ -84,7 +84,7 @@ export function buddy(ctx, x, y, R, seed, o = {}) {
     blob(ctx, [[-1, -0.86], [0, -1.02], [1.02, -0.92], [0.94, 0.1], [0.7, 0.98], [-0.2, 1.06], [-0.84, 0.8], [-0.96, 0]].map(([a, b]) => [cx + a * eye * dir, cy + b * h]), INK, seed + 6, R * 0.008);
   }
   if (mood === 'ouch') { const m = oval(...g([-0.05, 0.38]), R * 0.09, R * 0.11, 18); blob(ctx, m, INK, seed + 8, 0.6); }
-  else if (mood === 'glad') { const m = [...bend([-0.3, 0.24], [-0.05, 0.3], [0.2, 0.22]), ...bend([0.2, 0.22], [-0.04, 0.62], [-0.3, 0.24])].map(g); blob(ctx, m, '#d8331f', seed + 8, 0.6); line(ctx, m, w * 0.7, seed + 8, { close: true }); }
+  else if (mood === 'glad') { const m = [...bend([-0.3, 0.24], [-0.05, 0.3], [0.2, 0.22]), ...bend([0.2, 0.22], [-0.04, 0.62], [-0.3, 0.24])].map(g); blob(ctx, m, INK, seed + 8, 0.6); blob(ctx, oval(...g([-0.05, 0.4]), R * 0.09, R * 0.045, 14), '#bdbdbd', seed + 8, 0.4); line(ctx, m, w * 0.7, seed + 8, { close: true }); }
   else line(ctx, [...bend([-0.27, 0.25], [-0.2, 0.45], [-0.06, 0.33], 9), ...bend([-0.06, 0.33], [0.06, 0.46], [0.13, 0.25], 9)].map(g), w * 0.8, seed + 8);
 }
 /** 화면 크기에 맞춘 캔버스 */

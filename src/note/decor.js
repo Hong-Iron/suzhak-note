@@ -1,6 +1,6 @@
 /** 장마다 다른 꾸밈 그림. 화면에 보일 때만 천천히 떨립니다. */
 import { buddy, draw, fit, line, bend, blob, oval, noise, INK } from './ink.js';
-const RED = '#d8331f', BLUE = '#2447d8', GREEN = '#1f7a4d', YELLOW = '#ffcb2e', WHITE = '#fffdf8';
+const DARK = '#141414', WHITE = '#ffffff', GRAY = '#c4c4c4';
 const unit = (c) => parseFloat(getComputedStyle(c.parentElement).getPropertyValue('--px')) || c.clientWidth / 100;
 const wideNow = () => document.documentElement.dataset.axis !== 'x';
 const box = (e, o) => { let x = 0, y = 0, n = e; while (n && n !== o) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return [x, y, e.offsetWidth, e.offsetHeight]; };
@@ -8,11 +8,11 @@ const box = (e, o) => { let x = 0, y = 0, n = e; while (n && n !== o) { x += n.o
 const ART = {
   sketchbook(x, w, h, s) {
     if (wideNow()) {
-      const u = w / 100; draw(x, 'star', 30.5 * u, 23 * u, 1.9 * u, 0.2, YELLOW, s, 0.15); draw(x, 'heart', 72.6 * u, 22.6 * u, 1.7 * u, -0.2, RED, s + 1, 0.15); draw(x, 'spiral', 94.5 * u, 24 * u, 1.6 * u, 0, '', s + 2, 0.15); draw(x, 'fish', 24 * u, 33 * u, 2.4 * u, 0.1, GREEN, s + 3, 0.15); draw(x, 'cloud', 9 * u, 29.5 * u, 3 * u, 0, BLUE, s + 4, 0.14);
+      const u = w / 100; draw(x, 'star', 30.5 * u, 23 * u, 1.9 * u, 0.2, DARK, s, 0.15); draw(x, 'heart', 72.6 * u, 22.6 * u, 1.7 * u, -0.2, DARK, s + 1, 0.15); draw(x, 'spiral', 94.5 * u, 24 * u, 1.6 * u, 0, '', s + 2, 0.15); draw(x, 'fish', 24 * u, 33 * u, 2.4 * u, 0.1, GRAY, s + 3, 0.15); draw(x, 'cloud', 9 * u, 29.5 * u, 3 * u, 0, WHITE, s + 4, 0.14);
       // 배를 깔고 그림을 그리는 캐릭터
       buddy(x, 86 * u, 48.4 * u, 4.3 * u, s, { w: 0.13, lean: -0.12, face: [-0.12, 0.05], hands: [[-1.5, 0.62], [1.36, 0.7]], feet: [[-0.5, 1.6], [0.62, 1.56]] });
-      const px = 79.4 * u, py = 51 * u; line(x, [[px, py], [px - 2.6 * u, py + 3.4 * u]], 0.95 * u, s + 5, { color: RED }); line(x, [[px - 2.4 * u, py + 3.1 * u], [px - 2.9 * u, py + 3.8 * u]], 0.55 * u, s + 5);
-      line(x, Array.from({ length: 40 }, (_, i) => [px - 3 * u - i * 0.1 * u + Math.sin(i * 0.8) * 0.9 * u, py + 4 * u + Math.cos(i * 0.8) * 0.55 * u + i * 0.015 * u]), 0.36 * u, s + 6, { color: RED });
+      const px = 79.4 * u, py = 51 * u; line(x, [[px, py], [px - 2.6 * u, py + 3.4 * u]], 0.95 * u, s + 5, { color: DARK }); line(x, [[px - 2.4 * u, py + 3.1 * u], [px - 2.9 * u, py + 3.8 * u]], 0.55 * u, s + 5);
+      line(x, Array.from({ length: 40 }, (_, i) => [px - 3 * u - i * 0.1 * u + Math.sin(i * 0.8) * 0.9 * u, py + 4 * u + Math.cos(i * 0.8) * 0.55 * u + i * 0.015 * u]), 0.36 * u, s + 6, { color: DARK });
     }
   },
   comics(x, w, h, s, c) {
@@ -34,7 +34,7 @@ const ART = {
     if (!wideNow()) return; const u = w / 100;
     // 책상에 놓인 연필
     const a = [19.5, 31], b = [8.5, 50.5], d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d), n = [-d[1] / L, d[0] / L], at = (k, o) => [(a[0] + d[0] * k + n[0] * o) * u, (a[1] + d[1] * k + n[1] * o) * u], z = 1.25;
-    blob(x, [at(0.12, -z), at(0.84, -z), at(0.84, z), at(0.12, z)], YELLOW, s, 0.8); blob(x, [at(0, -z), at(0.12, -z), at(0.12, z), at(0, z)], RED, s, 0.8); blob(x, [at(0.84, -z), at(1, 0), at(0.84, z)], WHITE, s, 0.5); blob(x, [at(0.945, -z * 0.35), at(1, 0), at(0.945, z * 0.35)], INK, s, 0.3);
+    blob(x, [at(0.12, -z), at(0.84, -z), at(0.84, z), at(0.12, z)], WHITE, s, 0.8); blob(x, [at(0, -z), at(0.12, -z), at(0.12, z), at(0, z)], GRAY, s, 0.8); blob(x, [at(0.84, -z), at(1, 0), at(0.84, z)], WHITE, s, 0.5); blob(x, [at(0.945, -z * 0.35), at(1, 0), at(0.945, z * 0.35)], INK, s, 0.3);
     line(x, [at(0, -z), at(0.84, -z), at(1, 0), at(0.84, z), at(0, z)], 0.52 * u, s, { close: true }); line(x, [at(0.12, -z), at(0.12, z)], 0.42 * u, s + 1); line(x, [at(0.84, -z), at(0.81, -z * 0.3), at(0.85, 0.1), at(0.81, z * 0.4), at(0.84, z)], 0.42 * u, s + 2); line(x, [at(0.15, 0), at(0.8, 0)], 0.3 * u, s + 3);
     line(x, Array.from({ length: 46 }, (_, i) => [(8.6 + i * 0.32) * u, (52.2 + Math.sin(i * 0.72) * 0.75 - i * 0.012) * u]), 0.34 * u, s + 4);
   },
@@ -55,4 +55,15 @@ export function wire(e, axis) {
   const x = c.getContext('2d'); if (y) x.scale(z, z); else x.setTransform(0, z, z, 0, 0, 0);
   for (let i = 0; i < k; i++) { const a = i * g + g / 2 + noise(i * 3, 2) * 1.6, m = H * 0.8, r = y ? 6 : 4.4; blob(x, oval(a, m, r * 1.3, r, 16), INK, i + 1, 0.8); for (const o of [-3.2, 4.6]) { const p = bend([a + o * 0.5, m - 1], [a + o - 5.5, H * 0.34], [a + o + 1, -5], 10); line(x, p, y ? 7 : 5.6, i + 3); line(x, p, y ? 2.8 : 2, i + 3, { color: WHITE }); } }
   e.style.backgroundImage = `url(${c.toDataURL()})`; e.style.backgroundSize = y ? `${W}px ${H}px` : `${H}px ${W}px`;
+}
+
+/** 포스트잇 플래그. 투명한 쪽은 종이에 붙고, 글씨를 쓰는 쪽이 밖으로 나옵니다. */
+export function flag(c, axis, film, active, seed) {
+  const y = axis === 'y', W = c.clientWidth, H = c.clientHeight; if (!W) return; const x = fit(c, W, H), L = (y ? W : H) - 4, T = (y ? H : W) - 3, r = y ? 13 : 9, band = y ? 11 : 6, m = (p) => p.map(([a, b]) => (y ? [a, b] : [b, a]));
+  // 종이에 붙은 투명한 쪽
+  const tail = m([[2, 4], [film + 2, 3], [film + 2, T], [2, T - 1]]); blob(x, tail, 'rgba(255,255,255,.66)', seed, 0.5); x.strokeStyle = 'rgba(110,110,110,.75)'; x.lineWidth = 1.2; x.beginPath(); m([[film, 3], [2, 4], [2, T - 1], [film, T]]).forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke();
+  const round = (e) => [[film, 3], [(film + e) / 2, 2.6], [e - r, 3], ...bend([e - r, 3], [e - r * 0.26, 3 + r * 0.26], [e, 3 + r], 6), [e, T / 2], ...bend([e, T - r], [e - r * 0.26, T - r * 0.26], [e - r, T], 6), [(film + e) / 2, T + 0.4], [film, T]], body = m(round(L));
+  blob(x, body, active ? DARK : WHITE, seed, 0.6);
+  if (!active) { x.save(); x.beginPath(); body.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.clip(); blob(x, m([[L - band, 0], [L + 6, 0], [L + 6, T + 6], [L - band, T + 6]]), DARK, seed, 1.2); x.restore(); }
+  line(x, body, 3, seed, { close: true });
 }

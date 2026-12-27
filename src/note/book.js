@@ -1,15 +1,15 @@
 /** 넘기는 공책. PC는 아래에서 위로, 폭이 좁은 화면은 오른쪽에서 왼쪽으로 넘깁니다. */
 import { Curl } from './curl.js';
 import { hero, mini } from './hero.js';
-import { decor, face, peek, wire } from './decor.js';
+import { decor, face, flag, peek, wire } from './decor.js';
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const out = (t) => 1 - (1 - t) ** 3, inout = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 export function start() {
-  const note = $('#note'), leaves = $$('.leaf:not(#item)'), item = $('#item'), tabs = $$('.tabs a'), corner = $('.corner'), tones = JSON.parse(document.body.dataset.tones), root = document.documentElement.dataset.root, home = document.title;
-  const curl = new Curl($('.curl')), stage = hero($('.stage'), $('.me')), about = $('#about'), idx = (id) => leaves.findIndex((l) => l.id === id);
+  const note = $('#note'), leaves = $$('.leaf:not(#item)'), item = $('#item'), tabs = $$('.tabs a'), about = $('#about'), corner = $('.corner'), tones = JSON.parse(document.body.dataset.tones), root = document.documentElement.dataset.root, home = document.title;
+  const curl = new Curl($('.curl')), stage = hero($('.stage'), $('.me')), idx = (id) => leaves.findIndex((l) => l.id === id);
   const st = { at: 0, open: null, busy: false, p: 0, top: null, under: null };
-  let axis = 'y', rest = 0, anim = 0, touched = false;
+  let late = false, axis = 'y', rest = 0, anim = 0, touched = false;
   const now = () => (st.open ? item : leaves[st.at]), tone = (l) => tones[l === item ? st.open.shelf : l.id];
 
   function size() {
@@ -24,7 +24,8 @@ export function start() {
     for (const l of [...leaves, item]) { const on = l === top || l === under; l.classList.toggle('on', on); l.style.zIndex = l === top ? 3 : 2; if (l !== top) l.style.clipPath = ''; }
   }
   function show(p) { st.p = p; st.top.style.clipPath = p <= 0 ? '' : curl.draw(p, tone(st.top), 1 + (Math.floor(performance.now() / 140) % 4)); if (p <= 0) curl.wipe(); }
-  const point = (l) => tabs.forEach((a) => (a.dataset.to === (l === item ? st.open?.shelf : l.id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  const film = () => parseFloat(getComputedStyle($('.tabs')).getPropertyValue('--film'));
+  const point = (l) => { const k = film(); tabs.forEach((a, i) => { const on = a.dataset.to === (l === item ? st.open?.shelf : l.id); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); flag($('canvas', a), axis, k, on, i + 2); }); };
   /** 가만히 있을 때. 다음 장이 있으면 모서리가 조금 들려 있습니다. */
   function settle() {
     st.busy = false; const l = now(), next = !st.open && leaves[st.at + 1];
@@ -32,7 +33,7 @@ export function start() {
     for (const x of [...leaves, item]) x.inert = x !== l;
     corner.hidden = !next; stage.play(l.id === 'home'); live(l);
     point(l);
-    $('meta[name=theme-color]').content = tone(l).bg; document.documentElement.dataset.leaf = l.id;
+    $('meta[name=theme-color]').content = tone(l).bg; document.documentElement.dataset.leaf = l.id; if (late) { late = false; sync(); }
   }
   function tween(from, to, ms, fn, end, e = inout) {
     cancelAnimationFrame(anim); const t0 = performance.now(); if (calm.matches) ms = 1;
@@ -46,13 +47,14 @@ export function start() {
     if (!forward && from === null) show(1);
     tween(p0, p1, 420 + 620 * Math.abs(p1 - p0), show, () => { st.top.style.clipPath = ''; curl.wipe(); done.go(); settle(); now().focus?.({ preventScroll: true }); }, from === null ? inout : out);
   }
-  function go(i, from = null) {
+  function go(i, from = null, push = true) {
     if (i < 0 || i >= leaves.length || st.busy && from === null) return;
-    if (st.open) { if (i === st.at) return shut(); const f = i > st.at; return turn(leaves[i], f, { go: () => { drop(); st.at = i; mark(); }, rest: leaves[i + 1] ? rest : 0 }, from); }
+    if (st.open) { if (i === st.at) return shut(push); const f = i > st.at; return turn(leaves[i], f, { go: () => { drop(); st.at = i; mark(push); }, rest: leaves[i + 1] ? rest : 0 }, from); }
     if (i === st.at) return;
-    turn(leaves[i], i > st.at, { go: () => { st.at = i; mark(); }, rest: leaves[i + 1] ? rest : 0 }, from);
+    turn(leaves[i], i > st.at, { go: () => { st.at = i; mark(push); }, rest: leaves[i + 1] ? rest : 0 }, from);
   }
-  const mark = () => { document.title = st.at ? `${leaves[st.at].dataset.name} | ${home}` : home; history.replaceState({ leaf: leaves[st.at].id }, '', st.at ? `${root}#${leaves[st.at].id}` : root); };
+  /** 제목과 주소를 맞춥니다. push면 브라우저의 뒤로 가기로 돌아올 수 있게 남깁니다. */
+  const mark = (push) => { document.title = st.at ? `${leaves[st.at].dataset.name} | ${home}` : home; const to = st.at ? `${root}#${leaves[st.at].id}` : root; if (!late && location.pathname + location.hash !== to) history[push ? 'pushState' : 'replaceState'](null, '', to); };
 
   /* ---------- 작품 펼치기 ---------- */
   const area = $('.area', item);
@@ -60,8 +62,8 @@ export function start() {
   function open(href, push = true) {
     const u = new URL(href, location.href), shelf = u.pathname.slice(root.length).split('/')[0]; if (st.busy || !tones[shelf]) return;
     const f = document.createElement('iframe'); f.src = u.href; f.title = '펼친 작품';
-    const next = { shelf, href: u.href }, from = st.at; area.replaceChildren(f); item.hidden = false; item.style.setProperty('--bg', shelf === 'portfolio' ? '#121417' : '#fff'); item.dataset.shelf = shelf;
-    f.addEventListener('load', () => { try { const d = f.contentDocument; f.classList.add('in'); f.title = d.title; if (st.open) { document.title = d.title; history.replaceState({ item: d.location.href }, '', d.location.href); } swipeIn(d); } catch {} });
+    const next = { shelf, href: u.href, pushed: push, loads: 0 }, from = st.at; area.replaceChildren(f); item.hidden = false; item.style.setProperty('--bg', shelf === 'portfolio' ? '#141414' : '#fff'); item.dataset.shelf = shelf;
+    f.addEventListener('load', () => { try { const d = f.contentDocument; f.classList.add('in'); f.title = d.title; next.loads++; if (st.open) { document.title = d.title; history.replaceState({ item: d.location.href }, '', d.location.href); } swipeIn(d); } catch {} });
     const show = () => { st.open = next; if (idx(shelf) >= 0) st.at = idx(shelf); };
     if (push) history.pushState({ item: u.href }, '', u.href);
     const a = leaves[from]; st.busy = true; touched = true; live(null); pile(a, item); item.style.zIndex = 2;
@@ -69,10 +71,19 @@ export function start() {
   }
   function shut(push = true) {
     if (!st.open || st.busy) return;
+    // 여기서 펼친 작품이면 브라우저의 뒤로 가기와 똑같이 닫습니다.
+    if (push && st.open.pushed && st.open.loads < 2) return history.back();
     const back = document.activeElement; turn(leaves[st.at], false, { go: () => { drop(); push ? mark() : (document.title = `${leaves[st.at].dataset.name} | ${home}`); }, rest: leaves[st.at + 1] ? rest : 0 }); back?.blur?.();
   }
   addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.note === 'close') shut(); });
-  addEventListener('popstate', (e) => { const h = location.hash.slice(1); if (e.state?.item) return st.open || open(e.state.item, false); if (st.open) return shut(false); if (idx(h) >= 0) go(idx(h)); });
+  /** 뒤로 가기, 앞으로 가기로 주소가 바뀌면 그 장을 폅니다. */
+  function sync() {
+    if (st.busy) { late = true; return; } if (about.open) hide(false);
+    const path = location.pathname.slice(root.length).split('/').filter(Boolean), i = Math.max(0, idx(location.hash.slice(1)));
+    if (path.length > 1) return st.open ? undefined : open(location.href, false);
+    if (st.open && i === st.at) return shut(false); if (st.open || i !== st.at) go(i, null, false);
+  }
+  addEventListener('popstate', sync);
 
   /* ---------- 넘기는 방법 ---------- */
   document.addEventListener('click', (e) => {
@@ -136,7 +147,7 @@ export function start() {
   $('.me').addEventListener('click', () => { if (about.open) return; stage.hop(); setTimeout(lift, calm.matches ? 0 : 330); });
   about.addEventListener('click', (e) => { if (e.target === about || e.target.closest('.shut')) hide(); });
   about.addEventListener('cancel', (e) => { e.preventDefault(); hide(); });
-  function hide() { if (about.classList.contains('bye')) return; about.classList.add('bye'); setTimeout(() => { about.classList.remove('bye'); about.close(); cancelAnimationFrame(pk); mark(); }, calm.matches ? 0 : 260); }
+  function hide(keep = true) { if (about.classList.contains('bye')) return; about.classList.add('bye'); setTimeout(() => { about.classList.remove('bye'); about.close(); cancelAnimationFrame(pk); if (keep) mark(); }, calm.matches ? 0 : 260); }
 
   scraps();
   $$('.bk').forEach((b) => { if (!matchMedia('(hover: hover)').matches) b.classList.add('open'); });

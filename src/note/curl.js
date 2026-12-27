@@ -33,10 +33,13 @@ export class Curl {
       const flap = []; part.forEach((a, i) => { const b = part[(i + 1) % part.length], m = Math.max(2, Math.min(36, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 26))); for (let k = 0; k < m; k++) flap.push(roll([a[0] + ((b[0] - a[0]) * k) / m, a[1] + ((b[1] - a[1]) * k) / m])); });
       const trace = () => { x.beginPath(); flap.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); }, along = (a, b) => x.createLinearGradient(n[0] * a, n[1] * a, n[0] * b, n[1] * b), lift = Math.min(1, r / R);
       // 아랫장에 지는 그림자
-      const wide = 26 + 90 * lift, g = along(f + r, f + r + wide); g.addColorStop(0, `rgba(12,8,0,${0.34 * lift + 0.08})`); g.addColorStop(0.4, `rgba(12,8,0,${0.12 * lift})`); g.addColorStop(1, 'rgba(12,8,0,0)');
+      const wide = 26 + 90 * lift, g = along(f + r, f + r + wide); g.addColorStop(0, `rgba(0,0,0,${0.34 * lift + 0.08})`); g.addColorStop(0.4, `rgba(0,0,0,${0.12 * lift})`); g.addColorStop(1, 'rgba(0,0,0,0)');
       const under = slice(page, n, f, true); x.fillStyle = g; x.beginPath(); under.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.fill();
       // 들린 종이가 앞면에 드리우는 그림자
-      x.lineJoin = 'round'; x.strokeStyle = 'rgba(12,8,0,.034)'; trace(); for (let k = 1; k < 7; k++) { x.lineWidth = k * 13 * lift; x.stroke(); }
+      x.lineJoin = 'round'; x.strokeStyle = 'rgba(0,0,0,.034)'; trace(); for (let k = 1; k < 7; k++) { x.lineWidth = k * 13 * lift; x.stroke(); }
+      // 막 들리기 시작한 앞면. 접힌 자리와 종이 끝 사이에 조금 보입니다.
+      const face = slice(slice(page, n, f - 1, true), n, f + (r * Math.PI) / 2, false);
+      if (face.length > 2) { const q = []; face.forEach((a, i) => { const b = face[(i + 1) % face.length]; for (let k = 0; k < 14; k++) q.push(roll([a[0] + ((b[0] - a[0]) * k) / 14, a[1] + ((b[1] - a[1]) * k) / 14])); }); x.beginPath(); q.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fillStyle = tone.bg; x.fill(); const z = along(f, f + r); z.addColorStop(0, 'rgba(0,0,0,0)'); z.addColorStop(1, 'rgba(0,0,0,.34)'); x.fillStyle = z; x.fill(); }
       trace(); x.fillStyle = tone.back; x.fill();
       x.save(); x.clip();
       // 뒷면에 비치는 줄
@@ -45,7 +48,7 @@ export class Curl {
         for (let y = 36, i = 0; y < h; y += 40, i++) { let on = false; for (let k = 0; k <= 24; k++) { const q = [(w * k) / 24, y + noise(k * 0.6 + i * 9, 5) * 2], v = q[0] * n[0] + q[1] * n[1]; if (v < f + (r * Math.PI) / 2) { on = false; continue; } const [a, b] = roll(q); on ? x.lineTo(a, b) : x.moveTo(a, b); on = true; } }
         x.stroke();
       }
-      const s = along(f + r, f - r * 1.5); s.addColorStop(0, `rgba(20,12,0,${tone.dark ? 0.6 : 0.36})`); s.addColorStop(0.16, `rgba(20,12,0,${tone.dark ? 0.3 : 0.15})`); s.addColorStop(0.42, 'rgba(255,255,255,.14)'); s.addColorStop(0.66, 'rgba(255,255,255,.05)'); s.addColorStop(1, 'rgba(20,12,0,.05)');
+      const s = along(f + r, f - r * 1.5); s.addColorStop(0, `rgba(0,0,0,${tone.dark ? 0.6 : 0.36})`); s.addColorStop(0.16, `rgba(0,0,0,${tone.dark ? 0.3 : 0.15})`); s.addColorStop(0.42, 'rgba(255,255,255,.14)'); s.addColorStop(0.66, 'rgba(255,255,255,.05)'); s.addColorStop(1, 'rgba(0,0,0,.05)');
       x.fillStyle = s; x.fillRect(-200, -h, w + 400, h * 3);
       // 말린 자리의 빗금
       if (r > 9) {

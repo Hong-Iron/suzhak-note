@@ -45,16 +45,16 @@
       "ink": "#141414",
       "soft": "#5a5a5a",
       "ghost": "#dcdcdc",
-      "rule": "#c3d8ec",
-      "edge": "#efa8a0"
+      "rule": "#d6d6d6",
+      "edge": "#b0b0b0"
     },
     "black": {
-      "paper": "#121417",
+      "paper": "#141414",
       "ink": "#ffffff",
       "soft": "#b4b4b4",
       "ghost": "#333333",
-      "rule": "#2b3440",
-      "edge": "#7c3d38"
+      "rule": "#2c2c2c",
+      "edge": "#4a4a4a"
     },
     "sheet": {
       "kind": "lines",

@@ -11,13 +11,13 @@ import logo from '../assets/logo.webp';
 const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
 const sheet = (kind: string, ink: string, rule: string, edge: string, margin = false) => paperVars({ sheet: { kind, gap: 40, rough: 55, margin, wire: false }, white: { ink, rule, edge } }, 'white') as Record<string, string>;
 const papers: Record<string, any> = {
-  home: { bg: '#ffcb2e', ink: '#17140f', back: '#f3b90f', rule: '#e3a800', line: '#17140f', v: sheet('lines', '#17140f', '#edb41a', '#d8331f', true) },
-  portfolio: { bg: '#141619', ink: '#fffdf8', back: '#24282d', rule: '#39424c', line: '#fffdf8', dark: true, v: sheet('lines', '#fffdf8', '#262d35', '#262d35') },
-  sketchbook: { bg: '#fffdf8', ink: '#17140f', back: '#ece8dc', rule: '#cfdbe6', line: '#17140f', v: sheet('grid', '#17140f', '#d3e1ee', '#efa8a0') },
-  comics: { bg: '#d8331f', ink: '#17140f', back: '#b72613', rule: '', line: '#17140f', v: {} },
-  writing: { bg: '#d9e9fb', ink: '#17140f', back: '#bfd6ef', rule: '#9dbde0', line: '#17140f', v: sheet('lines', '#17140f', '#a9c8ea', '#d8331f', true) },
+  home: { bg: '#ffffff', ink: '#141414', back: '#ececec', rule: '#cfcfcf', line: '#141414', v: sheet('lines', '#141414', '#dadada', '#a8a8a8', true) },
+  portfolio: { bg: '#141414', ink: '#ffffff', back: '#2a2a2a', rule: '#444444', line: '#ffffff', dark: true, v: sheet('lines', '#ffffff', '#2c2c2c', '#2c2c2c') },
+  sketchbook: { bg: '#ffffff', ink: '#141414', back: '#ececec', rule: '#d4d4d4', line: '#141414', v: sheet('grid', '#141414', '#e0e0e0', '#a8a8a8') },
+  comics: { bg: '#bdbdbd', ink: '#141414', back: '#a3a3a3', rule: '', line: '#141414', v: {} },
+  writing: { bg: '#f4f4f4', ink: '#141414', back: '#dedede', rule: '#bcbcbc', line: '#141414', v: sheet('lines', '#141414', '#cbcbcb', '#a0a0a0', true) },
 };
-const NAMES: Record<string, string> = { home: '첫 장', portfolio: '포트폴리오', sketchbook: '낙서장', comics: '만화', writing: '글' };
+const NAMES: Record<string, string> = { home: 'about', portfolio: '포트폴리오', sketchbook: '낙서장', comics: '만화', writing: '글' };
 const paperCss = Object.entries(papers).map(([k, p]) => `#${k}{--bg:${p.bg};--ink:${p.ink};${p.v.sheet ? `--sheet:${p.v.sheet};` : ''}${p.v.margin && ['home', 'writing'].includes(k) ? `--margin:${p.v.margin};` : ''}}`).join('');
 const tones = Object.fromEntries(Object.entries(papers).map(([k, { bg, back, rule, line, dark }]) => [k, { bg, back, rule, line, dark: !!dark }]));
 
@@ -56,7 +56,7 @@ const place = ([x, y, w, r]: number[], pic: any) => `--x:${x};--y:${y};--w:${w};
   <body data-tones={JSON.stringify(tones)}>
     <a class="skip" href="#portfolio">작품으로 바로 가기</a>
     <main id="note">
-      <section class="leaf" id="home" data-name={NAMES.home} aria-label="첫 장">
+      <section class="leaf" id="home" data-name={NAMES.home} aria-label="about">
         <div class="area">
           <h1 class="hush">{common.name}</h1>
           <div class="stage"><canvas aria-hidden="true"></canvas><p class="hi">안녕하세요, 저는</p></div>
@@ -70,6 +70,7 @@ const place = ([x, y, w, r]: number[], pic: any) => `--x:${x};--y:${y};--w:${w};
       </section>
 
       <section class="leaf" id="portfolio" data-name={NAMES.portfolio} aria-label="포트폴리오">
+        <a class="prev" href="#home" aria-label="이전 장, about"><svg viewBox="0 0 12 22" width="10" height="20" aria-hidden="true"><path d="M10 2C7 6 4 8.5 2 11c3 3 5 5.5 8 9" /></svg>about</a>
         <div class="area"><div class="comp">
           <header class="head" style="--x:5;--y:4.5"><h2>포트폴리오</h2><p>의뢰받은 작업</p></header>
           <ul class="prints">
@@ -79,6 +80,7 @@ const place = ([x, y, w, r]: number[], pic: any) => `--x:${x};--y:${y};--w:${w};
       </section>
 
       <section class="leaf" id="sketchbook" data-name={NAMES.sketchbook} aria-label="낙서장">
+        <a class="prev" href="#portfolio" aria-label="이전 장, 포트폴리오"><svg viewBox="0 0 12 22" width="10" height="20" aria-hidden="true"><path d="M10 2C7 6 4 8.5 2 11c3 3 5 5.5 8 9" /></svg>포트폴리오</a>
         <div class="area"><div class="comp">
           <canvas class="decor" data-decor="sketchbook" aria-hidden="true"></canvas>
           <header class="head" style="--x:5;--y:39.5"><h2>낙서장</h2><p>혼자 좋아서 그린 것</p></header>
@@ -89,13 +91,14 @@ const place = ([x, y, w, r]: number[], pic: any) => `--x:${x};--y:${y};--w:${w};
       </section>
 
       <section class="leaf" id="comics" data-name={NAMES.comics} aria-label="만화">
+        <a class="prev" href="#sketchbook" aria-label="이전 장, 낙서장"><svg viewBox="0 0 12 22" width="10" height="20" aria-hidden="true"><path d="M10 2C7 6 4 8.5 2 11c3 3 5 5.5 8 9" /></svg>낙서장</a>
         <div class="area"><div class="comp strip">
           <div class="panel p-title"><h2>만화</h2></div>
           {books.map(({ it, cover, leaves }, i) => (
             <div class={`panel p-book p-book${i + 1}`}>
               <div class="bk" style={`--n:${leaves.length}`}>
                 {leaves.map((p: any, k: number) => <a class="lf" style={`--i:${k + 1}`} href={`${link(it)}#cut-${k + 1}`} data-item aria-label={`${it.title} ${k + 1}번째 그림 보기`}><img {...{ src: p.src, srcset: p.srcset }} sizes="300px" width={p.w} height={p.h} alt="" loading="lazy" decoding="async" draggable="false" /><span>이미지 보기</span></a>).reverse()}
-                <a class="cv" href={link(it)} data-item aria-label={`${it.title} 펼치기`} style={it.book?.color ? `--c:${it.book.color}` : ''}>{cover ? <img {...{ src: cover.src, srcset: cover.srcset }} sizes="340px" width={cover.w} height={cover.h} alt="" loading="lazy" decoding="async" draggable="false" /> : <canvas data-face={it.book?.doodle || 'smile'} aria-hidden="true"></canvas>}<b>{it.title}</b></a>
+                <a class="cv" href={link(it)} data-item aria-label={`${it.title} 펼치기`} >{cover ? <img {...{ src: cover.src, srcset: cover.srcset }} sizes="340px" width={cover.w} height={cover.h} alt="" loading="lazy" decoding="async" draggable="false" /> : <canvas data-face={it.book?.doodle || 'smile'} aria-hidden="true"></canvas>}<b>{it.title}</b></a>
               </div>
               <p class="say">{it.summary}</p>{it.sample && <p class="eg">예시</p>}
             </div>
@@ -106,13 +109,14 @@ const place = ([x, y, w, r]: number[], pic: any) => `--x:${x};--y:${y};--w:${w};
       </section>
 
       <section class="leaf" id="writing" data-name={NAMES.writing} aria-label="글">
+        <a class="prev" href="#comics" aria-label="이전 장, 만화"><svg viewBox="0 0 12 22" width="10" height="20" aria-hidden="true"><path d="M10 2C7 6 4 8.5 2 11c3 3 5 5.5 8 9" /></svg>만화</a>
         <div class="area"><div class="comp">
           <canvas class="decor" data-decor="writing" aria-hidden="true"></canvas>
           <header class="head" style="--x:9;--y:4"><h2>글</h2></header>
           <ol class="posts">
             {posts.map(({ it, pic }, i) => <li><a href={link(it)} data-item><time datetime={it.date}>{day(it.date)}</time><span class="t"><b>{it.title}</b><small>{it.summary}{it.sample && <em>예시</em>}</small></span>{pic && <span class="clip" style={`--r:${[2.5, -3, 1.8, -2][i % 4]}deg`}><img {...{ src: pic.src, srcset: pic.srcset }} sizes="(max-width: 899px) 30vw, 200px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" draggable="false" /></span>}</a></li>)}
           </ol>
-          <p class="end"><a href={`mailto:${common.email}`}>메일 쓰기</a><a href="#home">첫 장으로</a></p>
+          <p class="end"><a href={`mailto:${common.email}`}>메일 쓰기</a><a href="#home">about</a></p>
         </div></div>
       </section>
 
@@ -122,7 +126,7 @@ const place = ([x, y, w, r]: number[], pic: any) => `--x:${x};--y:${y};--w:${w};
       <button class="corner" type="button" aria-label="다음 장으로 넘기기"></button>
     </main>
     <nav class="tabs" aria-label="공책 색인">
-      {Object.entries(NAMES).map(([k, n]) => <a href={`#${k}`} data-to={k} style={`--c:${papers[k].bg};--t:${['portfolio', 'comics'].includes(k) ? '#fffdf8' : '#17140f'}`}><span>{n}</span></a>)}
+      {Object.entries(NAMES).map(([k, n], i) => <a href={`#${k}`} data-to={k} style={`--r:${[-0.8, 0.7, -0.4, 1.1, -0.9][i]}deg;--s:${[0, 5, -3, 3, -1][i]}px`}><canvas aria-hidden="true"></canvas><span>{n}</span></a>)}
     </nav>
     <dialog id="about" aria-labelledby="about-name">
       <div class="slip" tabindex="-1" autofocus>

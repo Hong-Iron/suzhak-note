@@ -71,11 +71,12 @@ export function buddy(ctx, x, y, R, seed, o = {}) {
   /** 발을 딛고 기울어집니다. */
   const at = ([a, b]) => { const p = a * sx - (b - 0.9) * tip * 0.22, q = (b - 0.9) * sy; return [x + (p * co - q * si) * R, y + (0.9 + p * si + q * co) * R]; };
   const H = hands || [[-1.38, 0.68], [1.5, 0.62]], F = feet || [[-0.58, 1.7], [0.7, 1.64]];
-  if (!cut) { line(ctx, bend([-0.42, 0.8], [(-0.42 + F[0][0]) / 2 - 0.03, (0.8 + F[0][1]) / 2], F[0]).map((p, i) => (i < 5 ? at(p) : [x + p[0] * R, y + p[1] * R])), w, seed + 1); line(ctx, bend([0.6, 0.66], [(0.6 + F[1][0]) / 2 + 0.06, (0.66 + F[1][1]) / 2 - 0.06], F[1]).map((p, i) => (i < 5 ? at(p) : [x + p[0] * R, y + p[1] * R])), w, seed + 2); }
+  const limb = { color: o.limb || INK };
+  if (!cut) { line(ctx, bend([-0.42, 0.8], [(-0.42 + F[0][0]) / 2 - 0.03, (0.8 + F[0][1]) / 2], F[0]).map((p, i) => (i < 5 ? at(p) : [x + p[0] * R, y + p[1] * R])), w, seed + 1, limb); line(ctx, bend([0.6, 0.66], [(0.6 + F[1][0]) / 2 + 0.06, (0.66 + F[1][1]) / 2 - 0.06], F[1]).map((p, i) => (i < 5 ? at(p) : [x + p[0] * R, y + p[1] * R])), w, seed + 2, limb); }
   const arm = (s, h, k) => { const mx = (s[0] + h[0]) / 2, my = (s[1] + h[1]) / 2, d = Math.hypot(h[0] - s[0], h[1] - s[1]) || 1; return bend(s, [mx + ((h[1] - s[1]) / d) * 0.13 * k, my - (Math.abs(h[0] - s[0]) / d) * 0.13], h); };
-  line(ctx, arm([-0.94, 0.06], H[0], -1).map(at), w, seed + 3); line(ctx, arm([0.93, -0.06], H[1], 1).map(at), w, seed + 4);
+  line(ctx, arm([-0.94, 0.06], H[0], -1).map(at), w, seed + 3, limb); line(ctx, arm([0.93, -0.06], H[1], 1).map(at), w, seed + 4, limb);
   const skin = Array.from({ length: 52 }, (_, i) => { const t = (i / 52) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); return at([Math.sign(c) * Math.abs(c) ** 0.94, Math.sign(s) * Math.abs(s) ** 0.94 * 0.93 + 0.02 * c]); });
-  blob(ctx, skin, '#ffffff', seed, 0.8); line(ctx, skin, w, seed, { close: true });
+  blob(ctx, skin, '#ffffff', seed, 0.8); line(ctx, skin, w, seed, { close: true, color: o.limb || INK });
   const g = ([a, b]) => at([a + face[0], b + face[1]]), eye = R * 0.092;
   for (const [ex, ey, dir] of [[-0.42, -0.13, 1], [0.34, -0.18, -1]]) {
     if (mood === 'ouch') { line(ctx, [[ex - 0.1 * dir, ey - 0.1], [ex + 0.09 * dir, ey], [ex - 0.1 * dir, ey + 0.1]].map(g), w * 0.72, seed + 6); continue; }

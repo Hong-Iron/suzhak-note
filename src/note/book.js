@@ -6,11 +6,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)'), $ = (s, r = documen
 const out = (t) => 1 - (1 - t) ** 3, inout = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 export function start() {
-  const note = $('#note'), leaves = $$('.leaf:not(#item)'), item = $('#item'), tabs = $$('.tabs a'), about = $('#about'), corner = $('.corner'), tones = JSON.parse(document.body.dataset.tones), root = document.documentElement.dataset.root, home = document.title;
+  const note = $('#note'), leaves = $$('.leaf:not(#item)'), item = $('#item'), tabs = $$('.tabs a'), about = $('#about'), corner = $('.corner'), tones = JSON.parse(document.body.dataset.tones), { root, here } = document.documentElement.dataset, shelfOf = (l) => l.dataset.shelf || l.id, home = document.title;
   const curl = new Curl($('.curl')), stage = hero($('.stage'), $('.me')), idx = (id) => leaves.findIndex((l) => l.id === id);
   const st = { at: 0, open: null, busy: false, p: 0, top: null, under: null };
   let late = false, axis = 'y', rest = 0, anim = 0, touched = false;
-  const now = () => (st.open ? item : leaves[st.at]), tone = (l) => tones[l === item ? st.open.shelf : l.id];
+  const now = () => (st.open ? item : leaves[st.at]), tone = (l) => tones[l === item ? st.open.shelf : shelfOf(l)];
 
   function size() {
     axis = innerWidth < 900 ? 'x' : 'y'; document.documentElement.dataset.axis = axis;
@@ -25,7 +25,7 @@ export function start() {
   }
   function show(p) { st.p = p; st.top.style.clipPath = p <= 0 ? '' : curl.draw(p, tone(st.top), 1 + (Math.floor(performance.now() / 140) % 4)); if (p <= 0) curl.wipe(); }
   const film = () => parseFloat(getComputedStyle($('.tabs')).getPropertyValue('--film'));
-  const point = (l) => { const k = film(); tabs.forEach((a, i) => { const on = a.dataset.to === (l === item ? st.open?.shelf : l.id); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); flag($('canvas', a), axis, k, on, i + 2); }); };
+  const point = (l) => { const k = film(); tabs.forEach((a, i) => { const on = a.dataset.to === (l === item ? st.open?.shelf : shelfOf(l)); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); flag($('canvas', a), axis, k, on, i + 2); }); };
   /** 가만히 있을 때. 다음 장이 있으면 모서리가 조금 들려 있습니다. */
   function settle() {
     st.busy = false; const l = now(), next = !st.open && leaves[st.at + 1];
@@ -54,7 +54,7 @@ export function start() {
     turn(leaves[i], i > st.at, { go: () => { st.at = i; mark(push); }, rest: leaves[i + 1] ? rest : 0 }, from);
   }
   /** 제목과 주소를 맞춥니다. push면 브라우저의 뒤로 가기로 돌아올 수 있게 남깁니다. */
-  const mark = (push) => { document.title = st.at ? `${leaves[st.at].dataset.name} | ${home}` : home; const to = st.at ? `${root}#${leaves[st.at].id}` : root; if (!late && location.pathname + location.hash !== to) history[push ? 'pushState' : 'replaceState'](null, '', to); };
+  const mark = (push) => { document.title = st.at ? `${leaves[st.at].dataset.name} | ${home}` : home; const to = st.at ? `${here}#${leaves[st.at].id}` : here; if (!late && location.pathname + location.hash !== to) history[push ? 'pushState' : 'replaceState'](null, '', to); };
 
   /* ---------- 작품 펼치기 ---------- */
   const area = $('.area', item);
@@ -64,10 +64,10 @@ export function start() {
     const f = document.createElement('iframe'); f.src = u.href; f.title = '펼친 작품';
     const next = { shelf, href: u.href, pushed: push, loads: 0 }, from = st.at; area.replaceChildren(f); item.hidden = false; item.style.setProperty('--bg', shelf === 'portfolio' ? '#141414' : '#fff'); item.dataset.shelf = shelf;
     f.addEventListener('load', () => { try { const d = f.contentDocument; f.classList.add('in'); f.title = d.title; next.loads++; if (st.open) { document.title = d.title; history.replaceState({ item: d.location.href }, '', d.location.href); } swipeIn(d); } catch {} });
-    const show = () => { st.open = next; if (idx(shelf) >= 0) st.at = idx(shelf); };
+    const show = () => { st.open = next; if (idx(shelf) >= 0 && shelfOf(leaves[st.at]) !== shelf) st.at = idx(shelf); };
     if (push) history.pushState({ item: u.href }, '', u.href);
     const a = leaves[from]; st.busy = true; touched = true; live(null); pile(a, item); item.style.zIndex = 2;
-    tween(st.p, 1, 980, (p) => { st.p = p; a.style.clipPath = curl.draw(p, tones[a.id], 1 + (Math.floor(performance.now() / 140) % 4)); }, () => { a.style.clipPath = ''; curl.wipe(); show(); settle(); f.focus(); });
+    tween(st.p, 1, 980, (p) => { st.p = p; a.style.clipPath = curl.draw(p, tones[shelfOf(a)], 1 + (Math.floor(performance.now() / 140) % 4)); }, () => { a.style.clipPath = ''; curl.wipe(); show(); settle(); f.focus(); });
   }
   function shut(push = true) {
     if (!st.open || st.busy) return;
@@ -79,7 +79,7 @@ export function start() {
   /** 뒤로 가기, 앞으로 가기로 주소가 바뀌면 그 장을 폅니다. */
   function sync() {
     if (st.busy) { late = true; return; } if (about.open) hide(false);
-    const path = location.pathname.slice(root.length).split('/').filter(Boolean), i = Math.max(0, idx(location.hash.slice(1)));
+    const path = location.pathname === here ? [] : location.pathname.slice(root.length).split('/').filter(Boolean), i = Math.max(0, idx(location.hash.slice(1)));
     if (path.length > 1) return st.open ? undefined : open(location.href, false);
     if (st.open && i === st.at) return shut(false); if (st.open || i !== st.at) go(i, null, false);
   }
@@ -143,7 +143,7 @@ export function start() {
 
   /* ---------- 소개 ---------- */
   const slip = $('.peek'); let pk = 0;
-  const lift = () => { if (about.open) return; about.showModal(); history.replaceState(null, '', `${root}#about`); const t0 = performance.now(); const f = (n) => { if (!about.open) return; peek(slip, calm.matches ? 2 : (n - t0) / 1000); if (!calm.matches) pk = requestAnimationFrame(f); }; pk = requestAnimationFrame(f); };
+  const lift = () => { if (about.open) return; about.showModal(); history.replaceState(null, '', `${here}#about`); const t0 = performance.now(); const f = (n) => { if (!about.open) return; peek(slip, calm.matches ? 2 : (n - t0) / 1000); if (!calm.matches) pk = requestAnimationFrame(f); }; pk = requestAnimationFrame(f); };
   $('.me').addEventListener('click', () => { if (about.open) return; stage.hop(); setTimeout(lift, calm.matches ? 0 : 330); });
   about.addEventListener('click', (e) => { if (e.target === about || e.target.closest('.shut')) hide(); });
   about.addEventListener('cancel', (e) => { e.preventDefault(); hide(); });

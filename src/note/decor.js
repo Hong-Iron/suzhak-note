@@ -1,11 +1,13 @@
 /** 장마다 다른 꾸밈 그림. 화면에 보일 때만 천천히 떨립니다. */
 import { buddy, draw, fit, line, bend, blob, oval, noise, INK } from './ink.js';
+import { cover } from './cover.js';
 const DARK = '#141414', WHITE = '#ffffff', GRAY = '#c4c4c4';
 const unit = (c) => parseFloat(getComputedStyle(c.parentElement).getPropertyValue('--px')) || c.clientWidth / 100;
 const wideNow = () => document.documentElement.dataset.axis !== 'x';
 const box = (e, o) => { let x = 0, y = 0, n = e; while (n && n !== o) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return [x, y, e.offsetWidth, e.offsetHeight]; };
 
 const ART = {
+  cover,
   sketchbook(x, w, h, s) {
     if (wideNow()) {
       const u = w / 100; draw(x, 'star', 30.5 * u, 23 * u, 1.9 * u, 0.2, DARK, s, 0.15); draw(x, 'heart', 72.6 * u, 22.6 * u, 1.7 * u, -0.2, DARK, s + 1, 0.15); draw(x, 'spiral', 94.5 * u, 24 * u, 1.6 * u, 0, '', s + 2, 0.15); draw(x, 'fish', 24 * u, 33 * u, 2.4 * u, 0.1, GRAY, s + 3, 0.15); draw(x, 'cloud', 9 * u, 29.5 * u, 3 * u, 0, WHITE, s + 4, 0.14);
@@ -19,7 +21,7 @@ const ART = {
     const comp = c.parentElement, all = [...comp.querySelectorAll('.panel')], lw = wideNow() ? w / 200 : 4.6;
     for (const [i, p] of all.entries()) {
       const [a, b, m, n] = box(p, comp), t = 0.012 * (i % 2 ? 1 : -1) * m, q = [[a, b + (i === 0 ? 0 : t * 0.3)], [a + m, b - t * 0.2], [a + m + t * 0.2, b + n], [a - t * 0.2, b + n + t * 0.2]];
-      if (p.matches('.p-title')) { x.save(); x.beginPath(); q.forEach(([e, f], k) => (k ? x.lineTo(e, f) : x.moveTo(e, f))); x.clip(); const cx = a + m / 2, cy = b + n / 2; for (let k = 0; k < 34; k++) { const g = (k / 34) * 6.283 + noise(k, s) * 0.05, r0 = Math.hypot(m, n) * (0.33 + 0.07 * noise(k * 3, s + 1)), r1 = Math.hypot(m, n) * 0.62, z = 0.022 + 0.014 * Math.abs(noise(k * 2, 4)); blob(x, [[cx + Math.cos(g) * r0, cy + Math.sin(g) * r0 * 0.72], [cx + Math.cos(g - z) * r1, cy + Math.sin(g - z) * r1], [cx + Math.cos(g + z) * r1, cy + Math.sin(g + z) * r1]], INK, s, 0.4); } x.restore(); }
+      if (p.matches('.p-title')) for (const o of [2, 1]) { const e = o * lw * 1.5, A = [q[1][0] + e, q[1][1] + e], B = [q[2][0] + e, q[2][1] + e], C = [q[3][0] + e, q[3][1] + e], z = lw * 1.5; blob(x, [[A[0] - z, A[1]], A, B, C, [C[0], C[1] - z], [B[0] - z, B[1] - z]], WHITE, s, 0.3); line(x, [A, [A[0], (A[1] + B[1]) / 2], B, [(B[0] + C[0]) / 2, B[1]], C], lw * 0.5, s + o); }
       if (p.matches('.p-run')) {
         x.save(); x.beginPath(); q.forEach(([e, f], k) => (k ? x.lineTo(e, f) : x.moveTo(e, f))); x.clip();
         const R = Math.min(n * 0.27, m * 0.13), t2 = ((performance.now() / 130) | 0) * 0.9, y = b + n * 0.5 - R * 0.35 + Math.abs(Math.sin(t2)) * -R * 0.18, X = a + m * 0.6;

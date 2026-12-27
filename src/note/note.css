@@ -72,20 +72,23 @@ em { font-style: normal; margin-left: 0.6em; opacity: 0.78; } .scraps small { fo
 .eg { position: absolute; z-index: 0; right: 5%; top: 6%; font-size: max(19px, calc(1.6 * var(--u))); line-height: 1; padding: 0.15em 0.4em 0.2em; background: #fff; }
 /* 만화: 칸을 나눈 지면 */
 .panel { position: absolute; background-color: #fff; }
-.p-title { left: 3%; top: 4%; width: 37%; height: 43%; background-color: #fff; display: grid; place-items: center; } .p-title h2 { font: 400 calc(17 * var(--u))/0.8 var(--loud); rotate: -5deg; padding-bottom: 0.08em; }
-.p-book1 { left: 42.5%; top: 4%; width: 54.5%; height: 57%; background-color: #fff; } .p-book2 { left: 3%; top: 51.5%; width: 37%; height: 44%; }
-.p-run { left: 42.5%; top: 65.5%; width: 54.5%; height: 30%; }
+.p-title { left: 3%; top: 3%; width: 36.4%; height: 92.6%; background-color: #141414; color: #fff; container-type: inline-size; } .p-title h2 { position: absolute; inset: calc(100cqw / 37 * 1.6) 0 auto; font: 400 calc(100cqw / 37 * 24.5)/0.86 var(--loud); text-align: center; white-space: nowrap; letter-spacing: -0.03em; }
+/* 잡지 표지에 찍힌 글자. 표지 너비의 37분의 1이 한 칸입니다. */
+.mag { --m: calc(100cqw / 37); position: absolute; inset: 0; pointer-events: none; line-height: 1.05; }
+.m-top { position: absolute; inset: calc(1.3 * var(--m)) calc(2 * var(--m)) auto; display: flex; justify-content: space-between; font-size: calc(2.1 * var(--m)); }
+.m-line { position: absolute; bottom: calc(2 * var(--m)); left: calc(2 * var(--m)); width: calc(9 * var(--m)); font-size: calc(2.1 * var(--m)); } .m-line b { display: block; font: 400 calc(5.2 * var(--m))/1 var(--loud); } .m-line + .m-line { left: auto; right: calc(2 * var(--m)); text-align: right; }
 .p-book { background-image: radial-gradient(circle, rgb(20 20 20 / 0.17) 26%, transparent 29%); background-size: calc(1.15 * var(--u)) calc(1.15 * var(--u)); }
-.p-book2 { background-image: radial-gradient(circle, rgb(20 20 20 / 0.17) 26%, transparent 29%); }
+.slim .say { max-width: 90%; }
+.p-at { left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); } .p-at:is(:hover, :focus-within) { z-index: 3; }
 .over { z-index: 1; } .bk { z-index: 2; }
-.bk { position: absolute; left: 14%; top: 10%; height: 80%; aspect-ratio: 5 / 7; } .p-book2 .bk { left: 11%; top: 9%; height: 80%; }
+.bk { position: absolute; left: 11%; top: calc(2.4 * var(--u)); height: calc(var(--bh) * var(--u)); aspect-ratio: 5 / 7; }
 .bk > a { position: absolute; inset: 0; border: calc(0.42 * var(--u)) solid #141414; border-radius: 3px calc(1.4 * var(--u)) calc(1.4 * var(--u)) 3px; background: #fff; overflow: hidden; transform-origin: 0 100%; transition: rotate 0.55s var(--ease), translate 0.55s var(--ease); }
 .lf { rotate: calc(var(--i) * 3.4deg); translate: calc(var(--i) * 0.5 * var(--u)) 0; } .lf img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
 .lf span { position: absolute; right: 0; bottom: 0; left: 0; padding: 0.35em 0.5em 0.4em; font-size: max(18px, calc(1.6 * var(--u))); line-height: 1; color: #fff; background: #141414; text-align: right; opacity: 0; transition: opacity 0.2s; }
 .bk:is(:hover, :focus-within, .open) .lf { rotate: calc(var(--i) * 15deg); translate: calc(var(--i) * 0.7 * var(--u)) 0; }
 .bk .lf:is(:hover, :focus-visible) { translate: calc(var(--i) * 0.7 * var(--u) + 1.4 * var(--u)) calc(-1 * var(--u)); } .bk .lf:is(:hover, :focus-visible) span { opacity: 1; }
 .bk .cv { z-index: 1; background: var(--c, #fff); box-shadow: inset calc(0.9 * var(--u)) 0 0 rgb(20 20 20 / 0.14); } .cv img { position: absolute; inset: 0; height: 100%; object-fit: cover; } .cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cv b { position: absolute; inset: 7% 0 auto; text-align: center; font: 400 calc(5 * var(--u))/1 var(--loud); } .p-book2 .cv b { font-size: calc(4.2 * var(--u)); }
+.cv b { position: absolute; inset: 7% 0 auto; text-align: center; font: 400 calc(var(--bh) * 0.21 * var(--u))/1 var(--loud); }
 .bk:is(:hover, :focus-within) .cv { rotate: -2deg; }
 .say { position: absolute; z-index: 3; right: 4%; bottom: 7%; max-width: 44%; padding: 0.5em 0.9em 0.6em; font-size: max(20px, calc(2.1 * var(--u))); line-height: 1.15; background: #fff; border: calc(0.36 * var(--u)) solid #141414; border-radius: 48% 52% 50% 50% / 58% 54% 46% 42%; }
 
@@ -131,8 +134,9 @@ em { font-style: normal; margin-left: 0.6em; opacity: 0.78; } .scraps small { fo
   .head { position: static; } .head h2 { font-size: 78px; } .head p { font-size: 26px; margin-top: 8px; }
   .prints, .scraps { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 24px; margin-top: 34px; align-items: start; } :is(.prints, .scraps) li { position: static; width: auto; } :is(.prints, .scraps) li:nth-child(2) { margin-top: 38px; } :is(.prints, .scraps) li:nth-child(5n + 3) { grid-column: 1 / -1; width: 78%; } .prints li:nth-child(5n + 3) { justify-self: end; }
   :is(.prints, .scraps) b { font-size: 25px; margin-top: 10px; } .prints small { display: block; font-size: 20px; margin: 0; } .scraps small { font-size: 20px; } .print i { width: 20px; left: auto; } .print i:nth-of-type(1), .print i:nth-of-type(4) { left: -5px !important; } .print i { margin: 0; } .scrap { padding: 7px; } .tape { width: 66px; height: 22px; top: -11px; }
-  .strip { padding: 10px 18px 96px 18px; display: grid; gap: 18px; } .strip .panel { position: relative; inset: auto; width: auto; height: auto; } .p-title { min-height: 170px; } .p-title h2 { font-size: 118px; } .p-book1, .p-book2 { height: 300px !important; background-size: 9px 9px; } .bk, .p-book2 .bk { left: 7%; top: 9%; height: 76%; } .p-run { height: 170px !important; } .p-book2 { order: 3; } .p-run { order: 2; }
-  .bk > a { border-width: 3px; border-radius: 3px 11px 11px 3px; } .cv b, .p-book2 .cv b { font-size: 40px; } .bk:is(.open, :hover, :focus-within) .lf { rotate: calc(var(--i) * 11deg); } .say { right: 10px; bottom: 10px; border-width: 3px; font-size: 22px; max-width: 62%; }
+  .strip { padding: 10px 18px 96px 18px; display: grid; gap: 18px; } .strip .panel { position: relative; inset: auto; width: auto; height: auto; } .strip .p-title { aspect-ratio: 36.4 / 53.7; margin-bottom: 8px; } .strip { grid-template-columns: 1fr 1fr; } .strip > :not(.half, .decor) { grid-column: span 2; } .strip .p-book { height: 300px; background-size: 9px 9px; } .bk { left: 7%; top: 9%; height: 76%; } .strip .p-run { height: 170px; } .n2 .p-book2 { order: 3; } .n2 .p-run { order: 2; }
+  .strip .half { height: 234px; } .half .bk { height: 60%; } .half .cv b { font-size: 31px; } .half .bk:is(.open, :hover, :focus-within) .lf { rotate: calc(var(--i) * 5deg); translate: calc(var(--i) * 2px) 0; } .half .say { max-width: 88%; font-size: 20px; right: 7px; bottom: 7px; } .half .eg { right: 3%; top: 3%; padding: 0.1em 0.2em; }
+  .bk > a { border-width: 3px; border-radius: 3px 11px 11px 3px; } .cv b { font-size: 40px; } .bk:is(.open, :hover, :focus-within) .lf { rotate: calc(var(--i) * 11deg); } .say { right: 10px; bottom: 10px; border-width: 3px; font-size: 22px; max-width: 62%; }
   .posts { position: static; margin-top: 18px; } .posts a { min-height: 168px; gap: 0 18px; } .posts .t b { font-size: 41px; } .posts time { font-size: 21px; } .posts small { font-size: 23px; margin-top: 4px; } .clip { width: 104px; padding: 5px; } .end { position: static; margin-top: 30px; gap: 28px; font-size: 25px; } #writing .comp { padding-left: 38px; }
   #about { padding: 14px; } .slip { margin-top: 140px; } .slip-in { padding: 46px 28px 40px; font-size: 27px; } .slip-in h2 { font-size: 76px; } .peek { width: 300px; height: 186px; bottom: calc(100% - 40px); } .shut { right: 14px; top: 20px; }
 }

@@ -102,12 +102,16 @@ export function start() {
   });
   const scroller = () => $('.area', now()), canScroll = (d) => { const s = scroller(); return s.scrollHeight > s.clientHeight + 4 && (d > 0 ? s.scrollTop + s.clientHeight < s.scrollHeight - 2 : s.scrollTop > 1); };
   // 휠은 넘기는 만큼 종이가 들리다가 어느 정도 넘으면 끝까지 넘어갑니다.
-  let sum = 0, idle = 0, quiet = true, lastD = 0;
+  let sum = 0, idle = 0, falling = false, quiet = true, lastT = -1e4, lastV = 0;
   addEventListener('wheel', (e) => {
     if (about.open || st.open || e.ctrlKey) return; const d = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode ? 32 : 1);
     if (!d || canScroll(Math.sign(d))) return;
-    clearTimeout(idle); idle = setTimeout(() => { quiet = true; lastD = 0; if (sum && !st.busy) back(); sum = 0; }, 150);
-    const fresh = Math.abs(d) > 40 && Math.abs(d) > lastD * 2.4; lastD = Math.abs(d);
+    clearTimeout(idle); idle = setTimeout(() => { if (sum && !st.busy) back(); sum = 0; }, 240);
+    // 화면이 버벅여도 남은 관성을 새 동작으로 보지 않게, 이벤트가 일어난 시각과 빠르기로 가립니다.
+    const gap = e.timeStamp - lastT; lastT = e.timeStamp; if (gap > 150) { quiet = true; lastV = 0; }
+    const v = Math.abs(d) / Math.min(150, Math.max(16, gap)), fresh = Math.abs(d) > 40 && v > lastV * 2.4; lastV = Math.max(v, lastV * 0.7);
+    // 제자리로 돌아가는 중에 또 굴리면 든 자리에서 이어 갑니다.
+    if (falling) { cancelAnimationFrame(anim); falling = st.busy = false; const up = st.top === now(); sum = (up ? 1 : -1) * 149 * Math.min(1, Math.max(0, up ? (st.p - rest) / (1 - rest) : 1 - st.p) / 0.16); }
     if (st.busy || (!quiet && !fresh)) { quiet = false; return; }
     const to = st.at + Math.sign(d); if (!leaves[to]) return; if (Math.sign(sum) !== Math.sign(d)) { if (sum) settle(); sum = 0; }
     sum += d; const k = Math.min(1, Math.abs(sum) / 150); lean(Math.sign(d), k * 0.16);
@@ -115,7 +119,7 @@ export function start() {
   }, { passive: true });
   /** 손으로 드는 중인 모습 */
   function lean(dir, k) { cancelAnimationFrame(anim); if (dir > 0) { if (st.top !== now()) pile(now(), leaves[st.at + 1]); show(rest + (1 - rest) * k); } else { const b = leaves[st.at - 1]; if (st.top !== b) { stage.play(b.id === 'home'); pile(b, now()); } show(1 - k); } }
-  function back() { const up = st.top === now(), p = up ? rest : 1; st.busy = true; tween(st.p, p, 260, show, settle, out); }
+  function back() { const up = st.top === now(), p = up ? rest : 1; st.busy = falling = true; tween(st.p, p, 260, show, () => { falling = false; settle(); }, out); }
 
   // 손가락으로 넘기기
   let g = null;

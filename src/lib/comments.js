@@ -23,10 +23,10 @@ export function mountTalk(root) {
     const show = (l) => { list.replaceChildren(...l.map(note)); count.textContent = l.length ? ` ${l.length}` : ''; };
     const signal = life.signal;
     let all = [];
-    const idle = () => tell(url ? (all.length ? '' : '아직 댓글이 없습니다.') : '아직 댓글 저장소를 잇지 않아서, 여기에 쓴 댓글은 지금 이 브라우저에서만 보입니다.');
+    const idle = () => tell(url ? (all.length ? '' : '아직 댓글이 없습니다.') : '아직 댓글이 연결되지 않아 여기에 쓴 댓글은 이 브라우저에서만 보입니다.');
     if (url) {
-      tell('댓글을 가져오는 중입니다.');
-      fetch(`${url}${url.includes('?') ? '&' : '?'}post=${encodeURIComponent(post)}`, { signal }).then((r) => r.json()).then((d) => { if (!Array.isArray(d.list)) throw 0; all = d.list; show(all); idle(); }).catch(() => { if (!signal.aborted) tell('댓글을 가져오지 못했습니다. 잠시 뒤에 새로 고쳐 주세요.', true); });
+      tell('댓글을 불러오는 중입니다.');
+      fetch(`${url}${url.includes('?') ? '&' : '?'}post=${encodeURIComponent(post)}`, { signal }).then((r) => r.json()).then((d) => { if (!Array.isArray(d.list)) throw 0; all = d.list; show(all); idle(); }).catch(() => { if (!signal.aborted) tell('댓글을 불러오지 못했습니다. 잠시 뒤에 새로고침해 주세요.', true); });
     } else { all = mine(post); show(all); idle(); }
     try { form.elements.name.value = localStorage.getItem('talk-name') || ''; } catch {}
     form.addEventListener('submit', async (e) => {
@@ -43,7 +43,7 @@ export function mountTalk(root) {
         const d = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ post, name, text }) }).then((r) => r.json());
         if (!d.ok) throw new Error(d.message || '');
         all = [...all, d.item || one]; show(all); form.elements.text.value = ''; tell('댓글을 남겼습니다.');
-      } catch (x) { tell(x.message && /[가-힣]/.test(x.message) ? x.message : '댓글을 남기지 못했습니다. 적은 글은 그대로 두었으니 잠시 뒤에 다시 눌러 주세요.', true); }
+      } catch (x) { tell(x.message && /[가-힣]/.test(x.message) ? x.message : '댓글을 남기지 못했습니다. 적은 글은 그대로 두었으니 잠시 뒤에 다시 시도해 주세요.', true); }
       send.disabled = false;
     });
   });

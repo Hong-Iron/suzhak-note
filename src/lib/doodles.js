@@ -1,7 +1,7 @@
 /** 떠다니는 낙서의 모양과 공책 종이. 사이트를 만들 때(Node)와 브라우저가 함께 쓰므로 순수 계산만 둡니다. */
 import { rand } from './shape.js';
 const TAU = Math.PI * 2;
-export const DOODLES = { star: '별', heart: '하트', sun: '태양', moon: '달', cloud: '구름', flower: '꽃', bolt: '번개', smile: '웃는 얼굴', spiral: '달팽이 선', note: '음표', drop: '물방울', fish: '물고기' };
+export const DOODLES = { star: '별', heart: '하트', sun: '태양', moon: '달', cloud: '구름', flower: '꽃', bolt: '번개', smile: '웃는 얼굴', spiral: '소용돌이', note: '음표', drop: '물방울', fish: '물고기' };
 const COLOR = { star: 'yellow', heart: 'red', sun: 'yellow', moon: 'yellow', cloud: 'blue', flower: 'red', bolt: 'yellow', smile: '', spiral: 'green', note: '', drop: 'blue', fish: 'green' };
 /** 모양마다 어울리는 크레용. 비어 있으면 색을 칠하지 않습니다. */
 export const crayonOf = (k) => (COLOR[k] ? `var(--${COLOR[k]})` : '');

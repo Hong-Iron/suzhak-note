@@ -138,7 +138,7 @@ const place = ([x, y, w, r]: number[], pic: any) => `--x:${x};--y:${y};--w:${w};
       <canvas class="curl" aria-hidden="true"></canvas>
       <button class="corner" type="button" aria-label="다음 장으로 넘기기"></button>
     </main>
-    <nav class="tabs" aria-label="공책 색인">
+    <nav class="tabs" aria-label="공책 인덱스 탭">
       {Object.entries(NAMES).map(([k, n], i) => <a href={`#${k}`} data-to={k} style={`--r:${[-0.8, 0.7, -0.4, 1.1, -0.9][i]}deg;--s:${[0, 5, -3, 3, -1][i]}px`}><canvas aria-hidden="true"></canvas><span>{n}</span></a>)}
     </nav>
     <dialog id="about" aria-labelledby="about-name">

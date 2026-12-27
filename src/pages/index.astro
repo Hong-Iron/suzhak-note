@@ -1,0 +1,144 @@
+---
+import '../note/note.css';
+import { fontsFor } from '../lib/fonts';
+import { items, picture, url, share } from '../lib/site';
+import { paperVars } from '../lib/doodles.js';
+import { coverOf, picturesOf, day } from '../lib/render.js';
+import common from '../data/common.json';
+import about from '../data/pages/about.json';
+import logo from '../assets/logo.webp';
+
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+const sheet = (kind: string, ink: string, rule: string, edge: string, margin = false) => paperVars({ sheet: { kind, gap: 40, rough: 55, margin, wire: false }, white: { ink, rule, edge } }, 'white') as Record<string, string>;
+const papers: Record<string, any> = {
+  home: { bg: '#ffcb2e', ink: '#17140f', back: '#f3b90f', rule: '#e3a800', line: '#17140f', v: sheet('lines', '#17140f', '#edb41a', '#d8331f', true) },
+  portfolio: { bg: '#141619', ink: '#fffdf8', back: '#24282d', rule: '#39424c', line: '#fffdf8', dark: true, v: sheet('lines', '#fffdf8', '#262d35', '#262d35') },
+  sketchbook: { bg: '#fffdf8', ink: '#17140f', back: '#ece8dc', rule: '#cfdbe6', line: '#17140f', v: sheet('grid', '#17140f', '#d3e1ee', '#efa8a0') },
+  comics: { bg: '#d8331f', ink: '#17140f', back: '#b72613', rule: '', line: '#17140f', v: {} },
+  writing: { bg: '#d9e9fb', ink: '#17140f', back: '#bfd6ef', rule: '#9dbde0', line: '#17140f', v: sheet('lines', '#17140f', '#a9c8ea', '#d8331f', true) },
+};
+const NAMES: Record<string, string> = { home: '첫 장', portfolio: '포트폴리오', sketchbook: '낙서장', comics: '만화', writing: '글' };
+const paperCss = Object.entries(papers).map(([k, p]) => `#${k}{--bg:${p.bg};--ink:${p.ink};${p.v.sheet ? `--sheet:${p.v.sheet};` : ''}${p.v.margin && ['home', 'writing'].includes(k) ? `--margin:${p.v.margin};` : ''}}`).join('');
+const tones = Object.fromEntries(Object.entries(papers).map(([k, { bg, back, rule, line, dark }]) => [k, { bg, back, rule, line, dark: !!dark }]));
+
+// 넓은 화면에서 놓이는 자리. 가로 100, 세로 58로 나눈 칸의 왼쪽 위와 너비, 기울기입니다.
+const DARK = [[31, 4, 15.6, -2], [77, 27.5, 14.8, 2], [54, 26, 15.2, -1.5], [77.5, 3.5, 14.6, 1.5], [51.5, 4.5, 20.5, 1.2], [5, 20.5, 15.5, 2], [26.5, 36.5, 21, -1.2], [9, 40.5, 9.6, -2.2]];
+const LIGHT = [[5, 4.5, 23, -3], [34, 3.5, 13, 2.4], [53, 5, 17, -2], [77, 6, 16.5, 3], [30, 28, 12.6, -2.6], [48, 26, 20, 1.6], [75, 27, 17, -2.4], [60, 41, 11.6, 3]];
+const works = await Promise.all(items('portfolio').slice(0, 8).map(async (it, i) => ({ it, pic: await picture(coverOf(it)), at: DARK[i] })));
+const notes = await Promise.all(items('sketchbook').slice(0, 8).map(async (it, i) => ({ it, pic: await picture(coverOf(it)), at: LIGHT[i] })));
+const books = await Promise.all(items('comics').slice(0, 2).map(async (it) => ({ it, cover: it.cover ? await picture(it.cover) : null, leaves: await Promise.all(picturesOf(it).slice(0, 5).map((s: string) => picture(s))) })));
+const posts = await Promise.all(items('writing').slice(0, 4).map(async (it) => ({ it, pic: await picture(coverOf(it)) })));
+const link = (it: any) => url(`${it.collection}/${it.id}/`);
+const words: any[] = []; const dig = (l: any[]) => l.forEach((b) => (b.type === 'text' && b.tag === 'p' ? words.push(b.html) : b.children && dig(b.children))); dig(about.sections);
+const fonts = fontsFor('"East Sea Dokdo""Nanum Pen Script"');
+const place = ([x, y, w, r]: number[], pic: any) => `--x:${x};--y:${y};--w:${w};--r:${r}deg;--ar:${pic?.w}/${pic?.h}`;
+---
+<!doctype html>
+<html lang="ko" data-root={url('')}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{common.name}</title>
+    <meta name="description" content={common.description} />
+    <meta name="theme-color" content={papers.home.bg} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href={url('favicon.png')} />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={common.name} />
+    <meta property="og:description" content={common.description} />
+    <meta property="og:image" content={abs(await share())} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {fonts.map((f) => <link rel="stylesheet" href={f} />)}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <Fragment set:html={`<style>${paperCss}</style>`} />
+  </head>
+  <body data-tones={JSON.stringify(tones)}>
+    <a class="skip" href="#portfolio">작품으로 바로 가기</a>
+    <main id="note">
+      <section class="leaf" id="home" data-name={NAMES.home} aria-label="첫 장">
+        <div class="area">
+          <h1 class="hush">{common.name}</h1>
+          <div class="stage"><canvas aria-hidden="true"></canvas><p class="hi">안녕하세요, 저는</p></div>
+          <button class="me" type="button" aria-haspopup="dialog" aria-label={`${common.name} 소개 보기`}></button>
+          <ul class="how">
+            <li><canvas data-mini="push" aria-hidden="true"></canvas>밀어 보기</li>
+            <li><canvas data-mini="tap" aria-hidden="true"></canvas>눌러 보기</li>
+            <li><canvas data-mini="turn" aria-hidden="true"></canvas>넘겨 보기</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="leaf" id="portfolio" data-name={NAMES.portfolio} aria-label="포트폴리오">
+        <div class="area"><div class="comp">
+          <header class="head" style="--x:5;--y:4.5"><h2>포트폴리오</h2><p>의뢰받은 작업</p></header>
+          <ul class="prints">
+            {works.map(({ it, pic, at }, i) => <li style={place(at, pic)}><a href={link(it)} data-item><span class="print"><img {...{ src: pic.src, srcset: pic.srcset }} sizes="(max-width: 899px) 46vw, 24vw" width={pic.w} height={pic.h} alt="" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" draggable="false" /><i></i><i></i><i></i><i></i></span><b>{it.title}</b><small>{it.role}{it.sample && <em>예시</em>}</small></a></li>)}
+          </ul>
+        </div></div>
+      </section>
+
+      <section class="leaf" id="sketchbook" data-name={NAMES.sketchbook} aria-label="낙서장">
+        <div class="area"><div class="comp">
+          <canvas class="decor" data-decor="sketchbook" aria-hidden="true"></canvas>
+          <header class="head" style="--x:5;--y:39.5"><h2>낙서장</h2><p>혼자 좋아서 그린 것</p></header>
+          <ul class="scraps">
+            {notes.map(({ it, pic, at }, i) => <li style={place(at, pic)}><a href={link(it)} data-item><span class="scrap"><img {...{ src: pic.src, srcset: pic.srcset }} sizes="(max-width: 899px) 44vw, 22vw" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" draggable="false" /><i class={`tape t${i % 4}`}></i></span><b>{it.title}</b>{it.sample && <small><em>예시</em></small>}</a></li>)}
+          </ul>
+        </div></div>
+      </section>
+
+      <section class="leaf" id="comics" data-name={NAMES.comics} aria-label="만화">
+        <div class="area"><div class="comp strip">
+          <div class="panel p-title"><h2>만화</h2></div>
+          {books.map(({ it, cover, leaves }, i) => (
+            <div class={`panel p-book p-book${i + 1}`}>
+              <div class="bk" style={`--n:${leaves.length}`}>
+                {leaves.map((p: any, k: number) => <a class="lf" style={`--i:${k + 1}`} href={`${link(it)}#cut-${k + 1}`} data-item aria-label={`${it.title} ${k + 1}번째 그림 보기`}><img {...{ src: p.src, srcset: p.srcset }} sizes="300px" width={p.w} height={p.h} alt="" loading="lazy" decoding="async" draggable="false" /><span>이미지 보기</span></a>).reverse()}
+                <a class="cv" href={link(it)} data-item aria-label={`${it.title} 펼치기`} style={it.book?.color ? `--c:${it.book.color}` : ''}>{cover ? <img {...{ src: cover.src, srcset: cover.srcset }} sizes="340px" width={cover.w} height={cover.h} alt="" loading="lazy" decoding="async" draggable="false" /> : <canvas data-face={it.book?.doodle || 'smile'} aria-hidden="true"></canvas>}<b>{it.title}</b></a>
+              </div>
+              <p class="say">{it.summary}</p>{it.sample && <p class="eg">예시</p>}
+            </div>
+          ))}
+          <div class="panel p-run" aria-hidden="true"></div>
+          <canvas class="decor over" data-decor="comics" aria-hidden="true"></canvas>
+        </div></div>
+      </section>
+
+      <section class="leaf" id="writing" data-name={NAMES.writing} aria-label="글">
+        <div class="area"><div class="comp">
+          <canvas class="decor" data-decor="writing" aria-hidden="true"></canvas>
+          <header class="head" style="--x:9;--y:4"><h2>글</h2></header>
+          <ol class="posts">
+            {posts.map(({ it, pic }, i) => <li><a href={link(it)} data-item><time datetime={it.date}>{day(it.date)}</time><span class="t"><b>{it.title}</b><small>{it.summary}{it.sample && <em>예시</em>}</small></span>{pic && <span class="clip" style={`--r:${[2.5, -3, 1.8, -2][i % 4]}deg`}><img {...{ src: pic.src, srcset: pic.srcset }} sizes="(max-width: 899px) 30vw, 200px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" draggable="false" /></span>}</a></li>)}
+          </ol>
+          <p class="end"><a href={`mailto:${common.email}`}>메일 쓰기</a><a href="#home">첫 장으로</a></p>
+        </div></div>
+      </section>
+
+      <section class="leaf" id="item" aria-label="펼친 작품" hidden><div class="area"></div></section>
+      <div class="wire" aria-hidden="true"></div>
+      <canvas class="curl" aria-hidden="true"></canvas>
+      <button class="corner" type="button" aria-label="다음 장으로 넘기기"></button>
+    </main>
+    <nav class="tabs" aria-label="공책 색인">
+      {Object.entries(NAMES).map(([k, n]) => <a href={`#${k}`} data-to={k} style={`--c:${papers[k].bg};--t:${['portfolio', 'comics'].includes(k) ? '#fffdf8' : '#17140f'}`}><span>{n}</span></a>)}
+    </nav>
+    <dialog id="about" aria-labelledby="about-name">
+      <div class="slip" tabindex="-1" autofocus>
+        <canvas class="peek" aria-hidden="true"></canvas>
+        <div class="slip-in">
+          <h2 id="about-name">{common.name}</h2>
+          {words.map((w) => <div set:html={w} />)}
+          <p class="mail"><a href={`mailto:${common.email}`}>{common.email}</a></p>
+          <button type="button" class="shut">닫기</button>
+        </div>
+      </div>
+    </dialog>
+    <noscript><style>{`.stage canvas,.me,.how{display:none}`}</style></noscript>
+    <script>
+      import { start } from '../note/book.js';
+      start();
+    </script>
+  </body>
+</html>

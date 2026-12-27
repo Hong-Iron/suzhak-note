@@ -1,0 +1,8 @@
+---
+// 예전 주소(/portfolio/ 등)로 들어오면 공책의 그 장을 펼칩니다.
+import { url } from '../lib/site';
+export const getStaticPaths = () => ['portfolio', 'sketchbook', 'comics', 'writing', 'about'].map((shelf) => ({ params: { shelf } }));
+const to = url(`#${Astro.params.shelf}`);
+---
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Zeroin</title><meta http-equiv="refresh" content={`0;url=${to}`} /></head><body><a href={to}>공책 펼치기</a></body></html>

@@ -57,11 +57,12 @@ export function wire(e, axis) {
   e.style.backgroundImage = `url(${c.toDataURL()})`; e.style.backgroundSize = y ? `${W}px ${H}px` : `${H}px ${W}px`;
 }
 
-/** 포스트잇 플래그. 투명한 쪽은 종이에 붙고, 글씨를 쓰는 쪽이 밖으로 나옵니다. */
+/** 포스트잇 플래그. 투명한 쪽은 종이에 붙고, 글씨를 쓰는 쪽이 밖으로 나옵니다. 펼친 장이 아니면 투명한 쪽은 종이 뒤에 가려집니다. */
 export function flag(c, axis, film, active, seed) {
   const y = axis === 'y', W = c.clientWidth, H = c.clientHeight; if (!W) return; const x = fit(c, W, H), L = (y ? W : H) - 4, T = (y ? H : W) - 3, r = y ? 13 : 9, band = y ? 11 : 6, m = (p) => p.map(([a, b]) => (y ? [a, b] : [b, a]));
   // 종이에 붙은 투명한 쪽
-  const tail = m([[2, 4], [film + 2, 3], [film + 2, T], [2, T - 1]]); blob(x, tail, 'rgba(255,255,255,.66)', seed, 0.5); x.strokeStyle = 'rgba(110,110,110,.75)'; x.lineWidth = 1.2; x.beginPath(); m([[film, 3], [2, 4], [2, T - 1], [film, T]]).forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke();
+  if (!active) film += y ? -3 - (parseFloat(c.parentNode.style.getPropertyValue('--s')) || 0) : 1;
+  else { const tail = m([[2, 4], [film + 2, 3], [film + 2, T], [2, T - 1]]); blob(x, tail, 'rgba(255,255,255,.66)', seed, 0.5); x.strokeStyle = 'rgba(110,110,110,.75)'; x.lineWidth = 1.2; x.beginPath(); m([[film, 3], [2, 4], [2, T - 1], [film, T]]).forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke(); }
   const round = (e) => [[film, 3], [(film + e) / 2, 2.6], [e - r, 3], ...bend([e - r, 3], [e - r * 0.26, 3 + r * 0.26], [e, 3 + r], 6), [e, T / 2], ...bend([e, T - r], [e - r * 0.26, T - r * 0.26], [e - r, T], 6), [(film + e) / 2, T + 0.4], [film, T]], body = m(round(L));
   blob(x, body, active ? DARK : WHITE, seed, 0.6);
   if (!active) { x.save(); x.beginPath(); body.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.clip(); blob(x, m([[L - band, 0], [L + 6, 0], [L + 6, T + 6], [L - band, T + 6]]), DARK, seed, 1.2); x.restore(); }

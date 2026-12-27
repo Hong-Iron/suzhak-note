@@ -25,9 +25,13 @@ html:not(.js) .area { position: relative; inset: auto; height: 100vh; }
 /* 색인: 종이 끝에 붙인 포스트잇 플래그 */
 .tabs { --film: 24px; position: fixed; z-index: 8; top: 78px; right: 8px; width: calc(var(--tab) - 12px + var(--film)); display: grid; gap: 12px; pointer-events: none; }
 .tabs a { position: relative; height: 60px; display: grid; place-items: center; padding: 0 14px 3px var(--film); color: #141414; rotate: var(--r); translate: var(--s) 0; pointer-events: auto; transition: translate 0.3s var(--ease); filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.2)); }
+/* 펼치지 않은 장의 색인은 종이 뒤에 끼워져 있습니다. 종이 옆면을 그 위에 한 번 더 그립니다. */
+.tabs::before { content: ''; position: fixed; z-index: 1; inset: 0 calc(var(--tab) - 11px) 0 auto; width: 11px; background: linear-gradient(90deg, #141414 2px, #fff 2px 5px, #141414 5px 6.5px, #fff 6.5px 9.5px, #141414 9.5px); }
+.tabs a:not([aria-current]) { clip-path: inset(-8px -16px -16px calc(var(--film) - 4px - var(--s))); } .tabs [aria-current] { z-index: 2; }
+html:not(.js) .tabs::before { display: none; } html:not(.js) .tabs a { clip-path: none; }
 .tabs canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tabs span { position: relative; font-size: 24px; line-height: 1; white-space: nowrap; }
-.tabs a:hover { translate: calc(var(--s) + 6px) 0; } .tabs [aria-current] { color: #fff; padding-right: 3px; }
+.tabs a:hover { translate: calc(var(--s) + 3px) 0; } .tabs [aria-current] { color: #fff; padding-right: 3px; }
 .tabs :focus-visible { outline-offset: 2px; border-radius: 12px; }
 html:not(.js) .tabs { position: static; width: auto; display: flex; padding: 16px; background: #d9d9d9; } html:not(.js) .tabs a { padding: 0 18px; background: #fff; border: 3px solid #141414; border-radius: 4px 12px 12px 4px; }
 
@@ -117,6 +121,7 @@ em { font-style: normal; margin-left: 0.6em; opacity: 0.78; } .scraps small { fo
   .corner { width: 84px; height: 84px; }
   .tabs { --film: 11px; inset: auto 6px calc(5px + env(safe-area-inset-bottom)) 6px; width: auto; display: flex; gap: 4px; }
   .tabs a { flex: 1; min-width: 0; height: 64px; padding: 11px 0 8px; rotate: none; translate: none; } .tabs a:nth-child(2) { flex: 1.4; } .tabs a:hover { translate: none; } .tabs [aria-current] { padding: 11px 0 5px; }
+  .tabs::before { inset: auto 0 calc(var(--tab) - 5.5px); width: auto; height: 5.5px; background: linear-gradient(#141414 2px, #fff 2px 4px, #141414 4px); } .tabs a:not([aria-current]) { clip-path: inset(var(--film) -8px -8px); }
   .tabs span { font-size: 21px; }
   .leaf:not(#home):not(#item) .area { overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; } #home { touch-action: none; }
   .hi { top: calc(50% - min(33.8cqh, 82cqw)); font-size: calc(min(1cqw, 0.5618cqh) * 7.4); }

@@ -104,7 +104,7 @@ const place = ([x, y, w, r]: number[], pic: any) => `--x:${x};--y:${y};--w:${w};
         <a class="prev" href={k ? `#${sheets[k - 1].id}` : '#sketchbook'} aria-label={`이전 장, ${k ? '만화' : '낙서장'}`}><svg viewBox="0 0 12 22" width="10" height="20" aria-hidden="true"><path d="M10 2C7 6 4 8.5 2 11c3 3 5 5.5 8 9" /></svg>{k ? '만화' : '낙서장'}</a>
         <div class="area"><div class={`comp strip n${Math.min(3, list.length)}`}>
           {k === 0 && <div class="panel p-title"><h2>만화</h2><canvas class="decor" data-decor="cover" aria-hidden="true"></canvas>
-            <div class="mag" aria-hidden="true"><p class="m-top"><span>{common.name}</span><span>{issue}</span></p>{books.slice(0, 2).map(({ it }: any) => <p class="m-line"><b>{it.title}</b>{it.summary}</p>)}</div>
+            <div class="mag" aria-hidden="true"><p class="m-top"><span>{common.name}</span><span>{issue}</span></p></div><p class="m-vol">VOL. {books.length}</p>
           </div>}
           {list.map(({ it, cover, leaves }: any, i: number) => (
             <div class={`panel p-at p-book p-book${k * 8 + i + 1}${list.length < 3 || i === 0 || (i === list.length - 1 && i % 2) ? '' : ' half'}${cells.filter((c) => !c.run)[i].w < 24 ? ' slim' : ''}`} style={at(cells.filter((c) => !c.run)[i])}>

@@ -72,11 +72,11 @@ em { font-style: normal; margin-left: 0.6em; opacity: 0.78; } .scraps small { fo
 .eg { position: absolute; z-index: 0; right: 5%; top: 6%; font-size: max(19px, calc(1.6 * var(--u))); line-height: 1; padding: 0.15em 0.4em 0.2em; background: #fff; }
 /* 만화: 칸을 나눈 지면 */
 .panel { position: absolute; background-color: #fff; }
-.p-title { left: 3%; top: 3%; width: 36.4%; height: 92.6%; background-color: #141414; color: #fff; container-type: inline-size; } .p-title h2 { position: absolute; inset: calc(100cqw / 37 * 1.6) 0 auto; font: 400 calc(100cqw / 37 * 24.5)/0.86 var(--loud); text-align: center; white-space: nowrap; letter-spacing: -0.03em; }
+.p-title { left: 3%; top: 3%; width: 36.4%; height: 92.6%; background-color: #fff; container-type: inline-size; } .p-title h2 { position: absolute; inset: calc(100cqw / 37 * 0.5) 0 auto; font: 400 calc(100cqw / 37 * 24.5)/0.86 var(--loud); text-align: center; white-space: nowrap; letter-spacing: -0.03em; }
 /* 잡지 표지에 찍힌 글자. 표지 너비의 37분의 1이 한 칸입니다. */
 .mag { --m: calc(100cqw / 37); position: absolute; inset: 0; pointer-events: none; line-height: 1.05; }
 .m-top { position: absolute; inset: calc(1.3 * var(--m)) calc(2 * var(--m)) auto; display: flex; justify-content: space-between; font-size: calc(2.1 * var(--m)); }
-.m-line { position: absolute; bottom: calc(2 * var(--m)); left: calc(2 * var(--m)); width: calc(9 * var(--m)); font-size: calc(2.1 * var(--m)); } .m-line b { display: block; font: 400 calc(5.2 * var(--m))/1 var(--loud); } .m-line + .m-line { left: auto; right: calc(2 * var(--m)); text-align: right; }
+.m-vol { position: absolute; right: calc(100cqw / 37 * 2); bottom: calc(100cqw / 37 * 1.4); font: 400 calc(100cqw / 37 * 5)/1 var(--loud); white-space: nowrap; pointer-events: none; }
 .p-book { background-image: radial-gradient(circle, rgb(20 20 20 / 0.17) 26%, transparent 29%); background-size: calc(1.15 * var(--u)) calc(1.15 * var(--u)); }
 .slim .say { max-width: 90%; }
 .p-at { left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); } .p-at:is(:hover, :focus-within) { z-index: 3; }

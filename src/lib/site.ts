@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import common from '../data/common.json';
 import logo from '../assets/logo.webp';
 import { imagesNeeded, floatPics } from './render.js';
+import { isNote, picsNeeded } from '../note/page.js';
 
 const byName = (files: Record<string, { default: ImageMetadata }>) =>
   Object.fromEntries(Object.entries(files).map(([k, v]) => [k.split('/').pop()!.normalize('NFC'), v.default]));
@@ -20,7 +21,7 @@ for (const list of Object.values(shelves)) list.sort((a, b) => String(b.date).lo
 export const items = (collection: string) => shelves[collection] ?? [];
 
 const cache = new Map<string, any>();
-export async function picture(name: string) {
+async function picture(name: string) {
   const src = uploads[name.normalize('NFC')];
   if (!src) return null;
   if (!cache.has(name)) {
@@ -44,4 +45,11 @@ export async function context(sections: any[], here: string, item?: any, page?: 
     logo: { src: logo.src, w: logo.width, h: logo.height },
   };
 }
-export const share = async (name?: string) => (name && uploads[name] ? (await getImage({ src: uploads[name], width: Math.min(1200, uploads[name].width), format: 'jpg' })).src : url('og.jpg'));
+/** 사이트 모양이 '넘기는 공책'인지 */
+export const note: boolean = isNote(common);
+export async function noteContext() {
+  const ready: Record<string, any> = {};
+  await Promise.all(picsNeeded(items).map(async (n: any) => (ready[n] = await picture(n))));
+  return { common, items, pages, url, img: (n: string) => ready[n] ?? null, media: (p: string) => (/^https?:/.test(p) ? p : url(p)), logo: { src: logo.src, w: logo.width, h: logo.height } };
+}
+export const share = async (name?: string) => (name && uploads[name] ? (await getImage({ src: uploads[name], width: Math.min(1200, uploads[name].width), format: 'jpg' })).src : url(note ? 'og-note.jpg' : 'og.jpg'));

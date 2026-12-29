@@ -3,6 +3,12 @@
   "description": "그림과 디자인, 만화, 글을 모아 두는 Zeroin의 사이트입니다.",
   "email": "suzhak23479@gmail.com",
   "lang": "ko",
+  "design": "note",
+  "note": {
+    "hi": "안녕하세요, 저는",
+    "word": "ZEROIN",
+    "about": "<p>그림과 디자인을 하고, 만화를 그리고, 글을 씁니다.</p><p>의뢰받은 작업은 검은 종이에, 혼자 좋아서 그린 것은 흰 종이에 둡니다. 두 가지는 섞지 않습니다.</p>"
+  },
   "theme": {
     "size": 27,
     "max": 1560,
@@ -12,7 +18,7 @@
     },
     "customFonts": [],
     "spill": {
-      "on": false,
+      "on": true,
       "kind": "doodle",
       "kinds": [
         "star",
@@ -45,26 +51,26 @@
       "ink": "#141414",
       "soft": "#5a5a5a",
       "ghost": "#dcdcdc",
-      "rule": "#d6d6d6",
-      "edge": "#b0b0b0"
+      "rule": "#c3d8ec",
+      "edge": "#efa8a0"
     },
     "black": {
-      "paper": "#141414",
+      "paper": "#121417",
       "ink": "#ffffff",
       "soft": "#b4b4b4",
       "ghost": "#333333",
-      "rule": "#2c2c2c",
-      "edge": "#4a4a4a"
+      "rule": "#2b3440",
+      "edge": "#7c3d38"
     },
     "sheet": {
       "kind": "lines",
       "gap": 40,
       "rough": 45,
       "margin": true,
-      "wire": false
+      "wire": true
     },
     "float": {
-      "on": false,
+      "on": true,
       "count": 10,
       "size": 92,
       "speed": 100,

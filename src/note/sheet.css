@@ -1,5 +1,0 @@
-/* 공책 안에 펼치는 작품과 글 */
-.to-note { position: fixed; z-index: 9; left: calc(var(--rim, 0px) + 18px); top: 14px; min-height: 44px; padding: 0 14px 2px; display: inline-flex; align-items: center; gap: 10px; font: 400 26px/1 var(--hand); color: var(--ink); background: var(--paper); text-decoration: none; border-radius: 6px; }
-.to-note:hover { text-decoration: underline 2px; text-underline-offset: 6px; }
-.to-note svg { flex: none; }
-body { padding-top: 24px; }

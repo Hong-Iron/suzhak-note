@@ -1,0 +1,6 @@
+---
+import Page from '../../layouts/Page.astro';
+import { longItem } from '../../demo/many';
+const item: any = longItem('comics');
+---
+<Page item={item} page={{ title: item.title, description: item.summary, paper: 'white', sections: item.sections }} />

@@ -1,6 +1,43 @@
 ---
-// 만화가 여러 편일 때의 모습을 미리 보는 쪽입니다. 빈자리는 예시로 채웁니다.
-import Book from '../../note/Book.astro';
-export const getStaticPaths = () => [1, 3, 4, 5, 6, 8, 11, 14].map((n) => ({ params: { n: String(n) }, props: { count: n } }));
+// 내용이 많을 때의 모습. many/all은 모든 장을, many/숫자는 만화만 그만큼 채웁니다.
+import '../../note/note.css';
+import { fontsFor } from '../../lib/fonts';
+import { share, url } from '../../lib/site';
+import { drawNote } from '../../note/page.js';
+import { manyContext } from '../../demo/many';
+export const getStaticPaths = () => [...[1, 3, 4, 5, 6, 8, 11, 14].map((n) => ({ params: { n: String(n) }, props: { counts: { comics: n } } })), { params: { n: 'all' }, props: { counts: { portfolio: 20, sketchbook: 20, comics: 14, writing: 9 }, long: true } }];
+const { counts, long } = Astro.props as any, here = url(`many/${Astro.params.n}/`);
+const c = await manyContext(counts, long), { common } = c, { html, css, data, tones } = drawNote(c);
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
 ---
-<Book count={Astro.props.count} here={`many/${Astro.params.n}/`} />
+<!doctype html>
+<html lang="ko" data-root={url('')} data-here={here}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{common.name}</title>
+    <meta name="description" content={common.description} />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content={tones.home.bg} />
+    <link rel="icon" type="image/png" href={url('favicon.png')} />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    {Astro.site && <link rel="canonical" href={abs(url(''))} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={common.name} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={common.name} />
+    <meta property="og:description" content={common.description} />
+    <meta property="og:image" content={abs(await share())} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {fontsFor(JSON.stringify([common.theme.fonts, 'East Sea Dokdo', 'Nanum Pen Script'])).map((f) => <link rel="stylesheet" href={f} />)}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <Fragment set:html={`<style>${css}</style>`} />
+  </head>
+  <body data-tones={data.tones} data-speed={data.speed} data-still={data.still} data-sound={data.sound}>
+    <Fragment set:html={html} />
+    <script>
+      import { start } from '../../note/book.js';
+      start();
+    </script>
+  </body>
+</html>

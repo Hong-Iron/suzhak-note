@@ -8,9 +8,13 @@ const box = (e, o) => { let x = 0, y = 0, n = e; while (n && n !== o) { x += n.o
 
 const ART = {
   cover,
-  sketchbook(x, w, h, s) {
+  sketchbook(x, w, h, s, c) {
     if (wideNow()) {
-      const u = w / 100; draw(x, 'star', 30.5 * u, 23 * u, 1.9 * u, 0.2, DARK, s, 0.15); draw(x, 'heart', 72.6 * u, 22.6 * u, 1.7 * u, -0.2, DARK, s + 1, 0.15); draw(x, 'spiral', 94.5 * u, 24 * u, 1.6 * u, 0, '', s + 2, 0.15); draw(x, 'fish', 24 * u, 33 * u, 2.4 * u, 0.1, GRAY, s + 3, 0.15); draw(x, 'cloud', 9 * u, 29.5 * u, 3 * u, 0, WHITE, s + 4, 0.14);
+      // 그림이나 제목과 겹치는 낙서는 그리지 않습니다.
+      const u = w / 100, comp = c.parentElement, busy = [...comp.querySelectorAll('.scraps :is(.scrap, b, small)')].map((e) => box(e, comp));
+      [['star', 30.5, 23, 1.9, 0.2, DARK, 0.15], ['heart', 72.6, 22.6, 1.7, -0.2, DARK, 0.15], ['spiral', 94.5, 24, 1.6, 0, '', 0.15], ['fish', 24, 33, 2.4, 0.1, GRAY, 0.15], ['cloud', 9, 29.5, 3, 0, WHITE, 0.14]].forEach(([k, a, b, z, r, fill, t], i) => {
+        if (!busy.some(([p, q, m, n]) => (a + z) * u > p && (a - z) * u < p + m && (b + z) * u > q && (b - z) * u < q + n)) draw(x, k, a * u, b * u, z * u, r, fill, s + i, t);
+      });
       // 배를 깔고 그림을 그리는 캐릭터
       buddy(x, 86 * u, 48.4 * u, 4.3 * u, s, { w: 0.13, lean: -0.12, face: [-0.12, 0.05], hands: [[-1.5, 0.62], [1.36, 0.7]], feet: [[-0.5, 1.6], [0.62, 1.56]] });
       const px = 79.4 * u, py = 51 * u; line(x, [[px, py], [px - 2.6 * u, py + 3.4 * u]], 0.95 * u, s + 5, { color: DARK }); line(x, [[px - 2.4 * u, py + 3.1 * u], [px - 2.9 * u, py + 3.8 * u]], 0.55 * u, s + 5);

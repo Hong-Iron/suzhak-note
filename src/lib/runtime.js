@@ -1,9 +1,10 @@
 import { mountAll as lines } from './crayon.js';
 import { mountBlots } from './blot.js';
 import { mountDoodles } from './doodle.js';
-import { mountTalk } from './comments.js';
+import { mountTalk, mountVotes } from './comments.js';
 import { mountBooks, settle } from './notebook.js';
 import { mountOrbits, player } from './orbit.js';
+import { mountLeap } from './leap.js';
 import { life } from './life.js';
 import { mountPad } from './pad.js';
 
@@ -121,11 +122,12 @@ function films(root) {
 export function mountAll(root = document) {
   settle(root); lines(root); mountDoodles(root); mountOrbits(root); sharpen(root); mountBlots(root, !document.documentElement.classList.contains('editing'));
 }
+let first = true;
 /** 페이지를 처음 열 때와 갈아 끼울 때마다 부릅니다. */
 export function start(pageSound) {
   mountAll();
-  
+  if (first) { first = false; if (!('note' in document.documentElement.dataset)) mountLeap(start); }
   document.querySelectorAll('[data-pad]').forEach(mountPad);
-  mountBooks(document); mountTalk(document);
+  mountBooks(document); mountVotes(document); mountTalk(document);
   buttons(document); anims(document); sounds(document, pageSound); reader(document); films(document);
 }
